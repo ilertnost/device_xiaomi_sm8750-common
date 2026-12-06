@@ -132,6 +132,11 @@ blob_fixups: blob_fixups_user_type = {
     # The manifest is shared with the Rust service, which implements V2.
     'product/etc/vintf/manifest/vendor.qti.qvirt-service.xml': blob_fixup()
         .regex_replace('<version>2</version>', '<version>1</version>'),
+    'system_ext/priv-app/QtiTelephony/QtiTelephony.apk': blob_fixup()
+        .apktool_unpack('blob-patches/QtiTelephony')
+        .patch_dir('blob-patches/QtiTelephony')
+        .apktool_pack()
+        .stripzip(),
     'system_ext/priv-app/ims/ims.apk': blob_fixup()
         .apktool_unpack('blob-patches/ims')
         .patch_dir('blob-patches/ims')

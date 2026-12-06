@@ -13,10 +13,10 @@ was being created, so it crash-looped. It is never a MIUI ROM here.
  3 files changed, 4 insertions(+), 12 deletions(-)
 
 diff --git a/smali/org/codeaurora/ims/ImsServiceStateReceiver.smali b/smali/org/codeaurora/ims/ImsServiceStateReceiver.smali
-index 83f9473..1ff481b 100644
+index 452cb41..b46181a 100644
 --- a/smali/org/codeaurora/ims/ImsServiceStateReceiver.smali
 +++ b/smali/org/codeaurora/ims/ImsServiceStateReceiver.smali
-@@ -780,9 +780,7 @@
+@@ -779,9 +779,7 @@
      .locals 3
  
      .line 69
@@ -28,13 +28,13 @@ index 83f9473..1ff481b 100644
      if-eqz v0, :cond_0
  
 diff --git a/smali/org/codeaurora/ims/ImsServiceSub.smali b/smali/org/codeaurora/ims/ImsServiceSub.smali
-index 9a1743a..14c2a9c 100644
+index e584de9..eeb8026 100644
 --- a/smali/org/codeaurora/ims/ImsServiceSub.smali
 +++ b/smali/org/codeaurora/ims/ImsServiceSub.smali
-@@ -7926,9 +7926,7 @@
+@@ -8204,9 +8204,7 @@
      if-ne p1, v1, :cond_6
  
-     .line 528
+     .line 573
 -    invoke-static {}, Landroid/telephony/TelephonyBaseUtilsStub;->isMiuiRom()Z
 -
 -    move-result p2
@@ -43,7 +43,7 @@ index 9a1743a..14c2a9c 100644
      if-nez p2, :cond_5
  
 diff --git a/smali/org/codeaurora/ims/ImsSubController.smali b/smali/org/codeaurora/ims/ImsSubController.smali
-index 50774de..058d7f7 100644
+index 5193daa..f20d980 100644
 --- a/smali/org/codeaurora/ims/ImsSubController.smali
 +++ b/smali/org/codeaurora/ims/ImsSubController.smali
 @@ -911,9 +911,7 @@
