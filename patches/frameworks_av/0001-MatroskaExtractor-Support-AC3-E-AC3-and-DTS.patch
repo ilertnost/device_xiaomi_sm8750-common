@@ -1,0 +1,37 @@
+From 61a2a709b03975b4b356753d3013426e2f979c97 Mon Sep 17 00:00:00 2001
+From: Adel Ailane <adel.ailane@proton.me>
+Date: Mon, 9 Nov 2026 04:38:09 +0100
+Subject: [PATCH 1/9] MatroskaExtractor: Support AC3, E-AC3 and DTS
+
+A_AC3, A_EAC3, A_DTS and A_DTS/LOSSLESS tracks were dropped as "not
+supported", although the frames only need passing through to the
+decoder, which devices with these codecs provide.
+
+Assisted-by: LLM
+Change-Id: I6c4f1820c2913e30e1ee15b1585ca47713459c31
+---
+ media/module/extractors/mkv/MatroskaExtractor.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/media/module/extractors/mkv/MatroskaExtractor.cpp b/media/module/extractors/mkv/MatroskaExtractor.cpp
+index 10ae07adf3..9d9cc9c9b7 100644
+--- a/media/module/extractors/mkv/MatroskaExtractor.cpp
++++ b/media/module/extractors/mkv/MatroskaExtractor.cpp
+@@ -2171,6 +2171,14 @@ void MatroskaExtractor::addTracks() {
+                             AMEDIAFORMAT_KEY_CSD_2, &mSeekPreRollNs, sizeof(mSeekPreRollNs));
+                 } else if (!strcmp("A_MPEG/L3", codecID)) {
+                     AMediaFormat_setString(meta, AMEDIAFORMAT_KEY_MIME, MEDIA_MIMETYPE_AUDIO_MPEG);
++                } else if (!strcmp("A_AC3", codecID)) {
++                    AMediaFormat_setString(meta, AMEDIAFORMAT_KEY_MIME, MEDIA_MIMETYPE_AUDIO_AC3);
++                } else if (!strcmp("A_EAC3", codecID)) {
++                    AMediaFormat_setString(meta, AMEDIAFORMAT_KEY_MIME, MEDIA_MIMETYPE_AUDIO_EAC3);
++                } else if (!strcmp("A_DTS", codecID)) {
++                    AMediaFormat_setString(meta, AMEDIAFORMAT_KEY_MIME, MEDIA_MIMETYPE_AUDIO_DTS);
++                } else if (!strcmp("A_DTS/LOSSLESS", codecID)) {
++                    AMediaFormat_setString(meta, AMEDIAFORMAT_KEY_MIME, MEDIA_MIMETYPE_AUDIO_DTS_HD);
+                 } else if (!strcmp("A_FLAC", codecID)) {
+                     AMediaFormat_setString(meta, AMEDIAFORMAT_KEY_MIME, MEDIA_MIMETYPE_AUDIO_FLAC);
+                     err = addFlacMetadata(meta, codecPrivate, codecPrivateSize);
+-- 
+2.56.1
+

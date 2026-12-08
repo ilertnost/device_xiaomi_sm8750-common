@@ -27,7 +27,6 @@ frameworks_av/                              -> frameworks/av
 frameworks_native/                          -> frameworks/native
 external_crosvm/                            -> external/crosvm
 external_rust_rutabaga_gfx/                 -> external/rust/rutabaga_gfx
-packages_modules_Bluetooth/                 -> packages/modules/Bluetooth
 packages_modules_Virtualization/            -> packages/modules/Virtualization
 hardware_xiaomi/                            -> hardware/xiaomi
 hardware_qcom-caf_sm8750_display_hal/       -> hardware/qcom-caf/sm8750/display/hal
@@ -50,8 +49,10 @@ plain diffs are skipped.
 
 Directories starting with `_` are ignored by the script:
 
-- `_committed/` — old device/vendor patches whose changes are already
-  committed in their own repositories;
+- `_committed/` — patches whose changes are already committed in their own
+  repositories.  `_committed/pre-rebase-2026-12-09/` holds the series that
+  the 2026-12-09 xiaomi-dada rebase superseded, including the Bluetooth ones
+  (the stock Evolution X stack is used, see `dada.xml`);
 - `_optional/` — experimental patches (classic aptX Adaptive);
 - `_forked-blob-repos/` — patch backups for repositories that remain forks
   (for example `hardware/dolby`).
@@ -131,14 +132,14 @@ source build/envsetup.sh          # applies the patches automatically
 Do not place `dada-patches.xml` next to `dada.xml`: `repo` reads every
 `*.xml` in `local_manifests/` and would define the same projects twice.
 
-Device/vendor changes are already committed locally and are not patches:
+Device/vendor changes are committed in their own repositories and are not
+patches (both trees are pushed to `ilertnost`):
 
-- `device/xiaomi/sm8750-common` — `c9e0c3f` (BAP, `dual_bidirection_swb`,
-  subrating disabled);
-- `vendor/xiaomi/dada` — `d356cdb` (LC3 removed from the A2DP ports).
+- `device/xiaomi/sm8750-common` — Bluetooth codec packages, BAP and
+  `dual_bidirection_swb`, host-initiated subrating disabled;
+- `vendor/xiaomi/dada` — LC3 removed from the A2DP ports.
 
-These commits have not been pushed yet. Their old patch files are kept only
-as backups under `_committed/`.
+Their old patch files are kept only as backups under `_committed/`.
 
 `hardware/dolby` remains an `ilertnost` fork in the new manifest because it
 carries HyperOS blobs. Its patches live under
@@ -148,21 +149,21 @@ carries HyperOS blobs. Its patches live under
 
 | Project | Patches | Purpose |
 |---|---:|---|
-| `frameworks/av` | 1 | camera: implementation-defined stream sizes |
-| `frameworks/native` | 1 | SF: do not protect the client target for protected camera |
+| `frameworks/av` | 9 | camera stream sizes, media extractor OOB fixes, audiopolicy |
+| `frameworks/native` | 2 | SF protected client target, touch occlusion bypass |
 | `external/crosvm` | 2 | Android.bp visibility for vendor/platform |
 | `external/rust/rutabaga_gfx` | 1 | Android.bp visibility |
 | `packages/modules/Virtualization` | 1 | display client AIDL for the platform |
-| `hardware/xiaomi` | 10 | fingerprint, MiSys, IR, powershare, sensors, touchfeature, Euicc |
+| `hardware/xiaomi` | 16 | fingerprint, MiSys, IR, powershare, sensors, touchfeature, Euicc, translations |
 | `hardware/qcom-caf/sm8750/display/hal` | 3 | getDisplayAttributes, xiaomi_rgb_notifier, panel size |
-| `hardware/qcom-caf/sm8750/display/core` | 3 | getDisplayAttributes, light sensor, panel size |
+| `hardware/qcom-caf/sm8750/display/core` | 4 | getDisplayAttributes, light sensor, panel size, STC PA |
 | `hardware/qcom-caf/sm8750/display/intf` | 1 | display attributes by hardware composer |
-| `packages/modules/Bluetooth` | 2 | one CIS per channel; subrating disabled |
+| `packages/modules/Bluetooth` | 0 | stock Evolution X; local patches kept in `_committed` |
 | `vendor/qcom/opensource/interfaces` | 1 | `codecSpecific` in classicVendorConfiguration |
 
-26 active patches in total. Backups: 2 `hardware/dolby` patches, 2 old
-device/vendor patches under `_committed/`, and 1 optional classic aptX
-patch.
+40 active patches in total. Backups: 2 `hardware/dolby` patches, the
+pre-rebase series under `_committed/pre-rebase-2026-12-09/` (including
+Bluetooth), and 1 optional classic aptX patch.
 
 ## Optional: classic aptX Adaptive (WIP)
 
@@ -207,12 +208,14 @@ Stock HyperOS 4.0.4.0 (`/data/ilert-dada-bt/stock/20-leaudio`):
   them too.
 
 Our crash (`Hardware Error 0x0f`, `Rx VSE HW error::Bus error`) happens
-about 350 ms after `StartConnSubrate`.
-`packages_modules_Bluetooth/0002-...` disables host-initiated subrating by
-default; it can be re-enabled with
-`persist.bluetooth.leaudio.subrating_disabled=false`. Patch `0001-...`
-enables one CIS per channel for the ADSP offload path. The property
-`bluetooth.leaudio.dual_bidirection_swb.supported=true` is set as in stock.
+about 350 ms after `StartConnSubrate`.  The old
+`_committed/pre-rebase-2026-12-09/packages_modules_Bluetooth/0002-...` patch
+disabled host-initiated subrating by default; it can be re-enabled with
+`persist.bluetooth.leaudio.subrating_disabled=false`.  Patch `0001-...`
+enabled one CIS per channel for the ADSP offload path.  Both are no longer
+applied: `dada.xml` builds the stock Evolution X Bluetooth stack.  The
+property `bluetooth.leaudio.dual_bidirection_swb.supported=true` is set as
+in stock.
 
 If LE Audio still crashes after that, the next step is to compare
 `BTFM_PROXY`/`BTFMCODEC` and the Bluetooth firmware version with stock

@@ -1,0 +1,106 @@
+From 272d52776971db122de1bfac73e9f33e6307940c Mon Sep 17 00:00:00 2001
+From: Christian Hoffmann <chrmhoffmann@gmail.com>
+Date: Sun, 22 Nov 2026 22:49:11 +0100
+Subject: [PATCH 5/9] DrmHalHidl: Implement requiresSecureDecoder fallback for
+ HIDL < 1.4
+
+IDrmPlugin@1.4 introduced requiresSecureDecoder() and
+requiresSecureDecoderDefault(). On devices with older DRM HIDL HALs
+(<= 1.3), mPluginV1_4 is NULL and both DrmHalHidl::requiresSecureDecoder
+overloads previously returned DrmStatus(false) (= OK) without setting
+*required, causing MediaDrm.requiresSecureDecoder() to unconditionally
+return false.
+
+On API 37+, AndroidX Media3's FrameworkMediaDrm bypasses its Widevine
+16.0 MediaCrypto fallback and queries MediaDrm.requiresSecureDecoder()
+directly. On HIDL 1.3 Widevine L1 devices this caused apps such as
+Google TV / Play Movies to open non-secure video decoders for L1 HD
+streams, failing on the first encrypted frame with
+ERROR_DRM_CANNOT_HANDLE.
+
+When mPluginV1_4 is NULL, mirror WVCryptoPlugin's behavior:
+- Return false for non-video MIME types.
+- For an explicit SecurityLevel, require a secure decoder for video/*
+  at kSecurityLevelHwSecureDecode or kSecurityLevelHwSecureAll.
+- For the default/max security level, query the "securityLevel" string
+  property and require a secure decoder for video/* when it is "L1".
+
+Assisted-by: LLM
+Change-Id: Ieb8dc12b5c3d7db5a984d66e83c507b3c4b2a72e
+---
+ drm/libmediadrm/DrmHalHidl.cpp | 36 ++++++++++++++++++++++++++++++++--
+ 1 file changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/drm/libmediadrm/DrmHalHidl.cpp b/drm/libmediadrm/DrmHalHidl.cpp
+index 33ea5ea9fc..7097781fe0 100644
+--- a/drm/libmediadrm/DrmHalHidl.cpp
++++ b/drm/libmediadrm/DrmHalHidl.cpp
+@@ -40,6 +40,7 @@
+ #include <mediadrm/IDrmMetricsConsumer.h>
+ #include <utils/Log.h>
+ 
++#include <strings.h>
+ #include <iomanip>
+ #include <vector>
+ 
+@@ -95,6 +96,10 @@ std::string toBase64StringNoPad(const T* data, size_t size) {
+     return std::string(outputString.c_str(), outputString.size());
+ }
+ 
++bool isVideoMime(const char* mime) {
++    return mime != nullptr && strncasecmp(mime, "video/", 6) == 0;
++}
++
+ }  // anonymous namespace
+ 
+ namespace android {
+@@ -1481,8 +1486,19 @@ std::string DrmHalHidl::reportPluginMetrics() const {
+ 
+ DrmStatus DrmHalHidl::requiresSecureDecoder(const char* mime, bool* required) const {
+     Mutex::Autolock autoLock(mLock);
++    INIT_CHECK();
+     if (mPluginV1_4 == NULL) {
+-        return DrmStatus(false);
++        if (required) {
++            *required = false;
++            if (isVideoMime(mime)) {
++                String8 securityLevel;
++                if (getPropertyStringInternal(String8("securityLevel"), securityLevel) == OK &&
++                    securityLevel == "L1") {
++                    *required = true;
++                }
++            }
++        }
++        return DrmStatus(OK);
+     }
+     auto hResult = mPluginV1_4->requiresSecureDecoderDefault(hidl_string(mime));
+     if (!hResult.isOk()) {
+@@ -1499,8 +1515,24 @@ DrmStatus DrmHalHidl::requiresSecureDecoder(const char* mime,
+                                             DrmPlugin::SecurityLevel securityLevel,
+                                             bool* required) const {
+     Mutex::Autolock autoLock(mLock);
++    INIT_CHECK();
+     if (mPluginV1_4 == NULL) {
+-        return DrmStatus(false);
++        if (required) {
++            *required = false;
++            if (isVideoMime(mime)) {
++                if (securityLevel == DrmPlugin::kSecurityLevelMax) {
++                    String8 level;
++                    if (getPropertyStringInternal(String8("securityLevel"), level) == OK &&
++                        level == "L1") {
++                        *required = true;
++                    }
++                } else if (securityLevel == DrmPlugin::kSecurityLevelHwSecureDecode ||
++                           securityLevel == DrmPlugin::kSecurityLevelHwSecureAll) {
++                    *required = true;
++                }
++            }
++        }
++        return DrmStatus(OK);
+     }
+     auto hLevel = toHidlSecurityLevel(securityLevel);
+     auto hResult = mPluginV1_4->requiresSecureDecoder(hidl_string(mime), hLevel);
+-- 
+2.56.1
+

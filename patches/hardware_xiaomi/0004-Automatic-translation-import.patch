@@ -1,0 +1,282 @@
+From 83200ef9ead6ad209a3bc4413b7d850d405a6a2a Mon Sep 17 00:00:00 2001
+From: LineageOS Infra <infra@lineageos.org>
+Date: Tue, 1 Dec 2026 15:09:55 +0000
+Subject: [PATCH 04/16] Automatic translation import
+
+Change-Id: I036c403e33c1e34679610648a4bb9154a80a69e6
+---
+ .../RemoteButtons/res/values-az/strings.xml   |  6 +--
+ .../RemoteButtons/res/values-es/strings.xml   |  7 +++
+ .../RemoteButtons/res/values-fa/strings.xml   | 45 +++++++++++++++++++
+ .../res/values-nn-rNO/strings.xml             | 45 +++++++++++++++++++
+ .../RemoteButtons/res/values-sq/strings.xml   |  8 ++++
+ .../res/values-zh-rCN/strings.xml             | 45 +++++++++++++++++++
+ .../res/values-zh-rHK/strings.xml             | 19 ++++++++
+ 7 files changed, 172 insertions(+), 3 deletions(-)
+ create mode 100644 packages/RemoteButtons/res/values-fa/strings.xml
+ create mode 100644 packages/RemoteButtons/res/values-nn-rNO/strings.xml
+ create mode 100644 packages/RemoteButtons/res/values-sq/strings.xml
+ create mode 100644 packages/RemoteButtons/res/values-zh-rCN/strings.xml
+
+diff --git a/packages/RemoteButtons/res/values-az/strings.xml b/packages/RemoteButtons/res/values-az/strings.xml
+index c570603..7540a30 100644
+--- a/packages/RemoteButtons/res/values-az/strings.xml
++++ b/packages/RemoteButtons/res/values-az/strings.xml
+@@ -11,7 +11,7 @@
+     <string name="status_configured">%1$s üçün qur.</string>
+     <string name="status_not_configured">Hələ heç nə qurulmayıb.</string>
+     <string name="action_set_up">Qur</string>
+-    <string name="action_clear">Təmiz quraşdırma</string>
++    <string name="action_clear">Qurulumu təmizlə</string>
+     <string name="notice_title">TV-nizi bu pultla idarə edin</string>
+     <string name="notice_description">Kodlar tək-tək sınanacaq. Hər cəhd zamanı musiqi oxudulur ki, pultun səs həcmini dəyişdirib-dəyişdirmədiyini eşidə biləsiniz. Səsin tam kəsilmədiyinə əmin olun.</string>
+     <string name="device_type_title">Pult nə edir?</string>
+@@ -38,8 +38,8 @@
+     <string name="done_description">Güc və həcm düymələri infraqırmızı əmrlər göndərir.</string>
+     <string name="failed_title">Heç bir %1$s kod dəsti işləmədi</string>
+     <string name="failed_description">Onları yenidən sınaya və ya başqa bir marka seçə bilərsiniz: bəzi cihazlar bir neçə ad altında satılır</string>
+-    <string name="clear_title">Pultun infraqırmızı quraşdırması təmizlənsin?</string>
++    <string name="clear_title">Pultun infraqırmızı qurulumu təmizlənsin?</string>
+     <string name="clear_description">Pultdan infraqırmızı kodları, o cümlədən digər tətbiqlər tərəfindən qurulmuş kodları silir. Pult yenidən qurulana qədər cihazınızı idarə etməyi dayandıracaq.</string>
+-    <string name="clear_done">Pult quraşdırması təmizləndi</string>
++    <string name="clear_done">Pult qurulumu təmizləndi</string>
+     <string name="clear_failed">Pult əlçatan deyil</string>
+ </resources>
+diff --git a/packages/RemoteButtons/res/values-es/strings.xml b/packages/RemoteButtons/res/values-es/strings.xml
+index 5066017..da8ad18 100644
+--- a/packages/RemoteButtons/res/values-es/strings.xml
++++ b/packages/RemoteButtons/res/values-es/strings.xml
+@@ -7,17 +7,22 @@
+     <string name="app_name">Botones del mando a distancia</string>
+     <string name="settings_title">Configurar botones del mando a distancia</string>
+     <string name="permission_needed">Se necesita el permiso de Bluetooth para programar el mando a distancia.</string>
++    <string name="welcome_description">El mando a distancia puede encender y apagar tu televisor, barra de sonido o receptor, así como ajustar el volumen mediante infrarrojos.</string>
+     <string name="status_configured">Configurar para %1$s.</string>
+     <string name="status_not_configured">Todavía no hay nada configurado.</string>
+     <string name="action_set_up">Configurar</string>
++    <string name="action_clear">Eliminar configuración</string>
+     <string name="notice_title">Controla tu televisor con este mando a distancia</string>
++    <string name="notice_description">Los códigos se probarán uno por uno. Durante cada prueba se reproducirá música para que puedas comprobar si el mando a distancia cambia el volumen. Asegúrate de que el sonido no esté silenciado.</string>
+     <string name="device_type_title">¿Qué debería controlar el mando a distancia?</string>
++    <string name="device_type_tv">Solo mi televisor</string>
+     <string name="device_type_soundbar">Una barra de sonido</string>
+     <string name="device_type_receiver">Un receptor</string>
+     <string name="brand_title_tv">¿De qué marca es tu televisor?</string>
+     <string name="brand_title_soundbar">¿De qué marca es tu barra de sonido?</string>
+     <string name="brand_title_receiver">¿De qué marca es tu receptor?</string>
+     <string name="pairing_programming">Enviando códigos al mando…</string>
++    <string name="pairing_description">Apunta con el mando a distancia hacia tu dispositivo y pulsa Vol+ o Vol-. ¿Cambia el volumen de la música?</string>
+     <string name="pairing_attempt">Conjunto de códigos %1$d de %2$d</string>
+     <string name="pairing_error_title">No se pudo programar el mando a distancia</string>
+     <string name="pairing_error_description">Asegúrate de que el mando a distancia está emparejado y cerca. (%1$s)</string>
+@@ -25,9 +30,11 @@
+     <string name="action_yes">Sí</string>
+     <string name="action_no">No, prueba el siguiente</string>
+     <string name="action_choose_code_set">Elige un conjunto de códigos</string>
++    <string name="action_try_again">Inténtalo de nuevo</string>
+     <string name="action_skip">Omitir este conjunto de códigos</string>
+     <string name="done_title">El mando a distancia ahora controla tu %1$s</string>
+     <string name="done_description">Los botones de encendido y volumen envían comandos infrarrojos.</string>
++    <string name="failed_title">No ha funcionado ningún conjunto de códigos %1$s</string>
+     <string name="failed_description">Puedes volver a probarlos o elegir otra marca: algunos dispositivos se venden bajo distintos nombres.</string>
+     <string name="clear_title">¿Eliminar la configuración de infrarrojos del mando a distancia?</string>
+     <string name="clear_description">Elimina los códigos infrarrojos del mando a distancia, incluidos los configurados por otras aplicaciones. El mando a distancia dejará de controlar tu dispositivo hasta que se configure de nuevo.</string>
+diff --git a/packages/RemoteButtons/res/values-fa/strings.xml b/packages/RemoteButtons/res/values-fa/strings.xml
+new file mode 100644
+index 0000000..2f55a51
+--- /dev/null
++++ b/packages/RemoteButtons/res/values-fa/strings.xml
+@@ -0,0 +1,45 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="app_name">دکمه‌های کنترل از راه دور</string>
++    <string name="settings_title">تنظیم دکمه‌های کنترل از راه دور</string>
++    <string name="permission_needed">برای برنامه‌ریزی کنترل، به مجوز بلوتوث نیاز است.</string>
++    <string name="welcome_description">این کنترل از راه دور می‌تواند با استفاده از مادون قرمز، تلویزیون، ساندبار یا گیرنده شما را روشن و خاموش کند و صدای آن‌ها را تغییر دهد.</string>
++    <string name="status_configured">راه‌اندازی برای %1$s.</string>
++    <string name="status_not_configured">هنوز چیزی راه‌اندازی نشده است.</string>
++    <string name="action_set_up">راه‌اندازی</string>
++    <string name="action_clear">راه‌اندازی شفاف</string>
++    <string name="notice_title">با این کنترل، تلویزیون خود را مدیریت کنید</string>
++    <string name="notice_description">کدها یکی‌یکی امتحان خواهند شد. در حین هر بار امتحان کردن، موسیقی پخش می‌شود تا بتوانید بشنوید که آیا کنترل از راه دور، میزان صدا را تغییر می‌دهد یا خیر. اطمینان حاصل کنید که صدا قطع نباشد.</string>
++    <string name="device_type_title">کنترل از راه دور باید چه چیزی را کنترل کند؟</string>
++    <string name="device_type_tv">فقط تلویزیونم</string>
++    <string name="device_type_soundbar">یک ساندبار</string>
++    <string name="device_type_receiver">یک گیرنده</string>
++    <string name="brand_title_tv">تلویزیون شما چه برندی است؟</string>
++    <string name="brand_title_soundbar">ساندبار شما چه برندی است؟</string>
++    <string name="brand_title_receiver">گیرنده‌تان از چه برندی است؟</string>
++    <string name="pairing_programming">در حال ارسال کدها به دستگاه از راه دور…</string>
++    <string name="pairing_title">دکمه‌های تنظیم صدا را امتحان کنید</string>
++    <string name="pairing_description">کنترل از راه دور را به سمت دستگاه خود بگیرید و دکمه Vol+ یا Vol- را فشار دهید. آیا صدای موسیقی تغییر می‌کند؟</string>
++    <string name="pairing_attempt">مجموعه کد %1$d از %2$d</string>
++    <string name="pairing_error_title">نتوانستم کنترل را برنامه‌ریزی کنم</string>
++    <string name="pairing_error_description">مطمئن شوید که کنترل از راه دور جفت شده و در نزدیکی قرار دارد. (%1$s)</string>
++    <string name="code_set_item">مجموعه کد %1$d</string>
++    <string name="action_yes">بله</string>
++    <string name="action_no">نه، بعدی را امتحان کن</string>
++    <string name="action_choose_code_set">یک مجموعه کد انتخاب کنید</string>
++    <string name="action_try_again">دوباره امتحان کنید</string>
++    <string name="action_skip">از این مجموعه کد صرف‌نظر کنید</string>
++    <string name="action_other_brand">برند دیگری انتخاب کنید</string>
++    <string name="done_title">ریموت اکنون %1$s شما را کنترل می‌کند</string>
++    <string name="done_description">دکمه‌های روشن/خاموش و تنظیم صدا، فرمان‌های مادون قرمز ارسال می‌کنند.</string>
++    <string name="failed_title">هیچ مجموعه کد %1$s کار نکرد</string>
++    <string name="failed_description">می‌توانید دوباره آن‌ها را امتحان کنید یا برند دیگری را انتخاب نمایید؛ چرا که برخی دستگاه‌ها با نام‌های گوناگونی به فروش می‌رسند.</string>
++    <string name="clear_title">تنظیمات مادون قرمز کنترل از‌راه‌دور پاک شود؟</string>
++    <string name="clear_description">کدهای مادون قرمز را از کنترل از راه دور حذف می‌کند، از جمله کدهایی که توسط برنامه‌های دیگر تنظیم شده‌اند. تا زمانی که کنترل مجدداً تنظیم نشود، دیگر قادر به کنترل دستگاه شما نخواهد بود.</string>
++    <string name="clear_done">تنظیمات از راه دور پاک شد</string>
++    <string name="clear_failed">به ریموت دسترسی نداشتم</string>
++</resources>
+diff --git a/packages/RemoteButtons/res/values-nn-rNO/strings.xml b/packages/RemoteButtons/res/values-nn-rNO/strings.xml
+new file mode 100644
+index 0000000..64dfd43
+--- /dev/null
++++ b/packages/RemoteButtons/res/values-nn-rNO/strings.xml
+@@ -0,0 +1,45 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="app_name">Fjernkontrollknappar</string>
++    <string name="settings_title">Set opp fjernkontrollknappar</string>
++    <string name="permission_needed">Du treng Bluetooth-løyve for å programmera fjernkontrollen.</string>
++    <string name="welcome_description">Fjernkontrollen kan slå TV-en, lydplanken eller mottakaren på og av og endra volumet med infraraude signal.</string>
++    <string name="status_configured">Set opp for %1$s.</string>
++    <string name="status_not_configured">Ingenting sett opp enno.</string>
++    <string name="action_set_up">Set opp</string>
++    <string name="action_clear">Fjern oppsett</string>
++    <string name="notice_title">Styr TV-en med denne fjernkontrollen</string>
++    <string name="notice_description">Kodane vert prøvde ein etter ein. Det spelar musikk for kvar kode som vert prøvd, så du kan høyra om fjernkontrollen endrar volumet. Pass på at lyden ikkje er dempa.</string>
++    <string name="device_type_title">Kva skal fjernkontrollen styra?</string>
++    <string name="device_type_tv">Berre TV-en</string>
++    <string name="device_type_soundbar">Ein lydplanke</string>
++    <string name="device_type_receiver">Ein mottakar</string>
++    <string name="brand_title_tv">Kva merke er TV-en?</string>
++    <string name="brand_title_soundbar">Kva merke er lydplanken?</string>
++    <string name="brand_title_receiver">Kva merke er mottakaren?</string>
++    <string name="pairing_programming">Sender kodar til fjernkontrollen …</string>
++    <string name="pairing_title">Prøv volumknappane</string>
++    <string name="pairing_description">Peik med fjernkontrollen mot eininga og trykk Vol+ eller Vol-. Endrar volumet på musikken seg?</string>
++    <string name="pairing_attempt">Kodesett %1$d av %2$d</string>
++    <string name="pairing_error_title">Klarte ikkje programmera fjernkontrollen</string>
++    <string name="pairing_error_description">Sjå til at fjernkontrollen er para og i nærleiken. (%1$s)</string>
++    <string name="code_set_item">Kodesett %1$d</string>
++    <string name="action_yes">Ja</string>
++    <string name="action_no">Nei, prøv neste</string>
++    <string name="action_choose_code_set">Vel kodesett</string>
++    <string name="action_try_again">Prøv på nytt</string>
++    <string name="action_skip">Hopp over dette kodesettet</string>
++    <string name="action_other_brand">Vel eit anna merke</string>
++    <string name="done_title">Fjernkontrollen styrer no %1$s</string>
++    <string name="done_description">Straum- og volumknappane sender infraraude kommandoar.</string>
++    <string name="failed_title">Ikkje noko kodesett for %1$s verka</string>
++    <string name="failed_description">Du kan prøva dei på nytt, eller velja eit anna merke: nokre einingar vert selde under fleire namn.</string>
++    <string name="clear_title">Fjerna IR-oppsettet på fjernkontrollen?</string>
++    <string name="clear_description">Dette fjernar dei infraraude kodane frå fjernkontrollen, òg kodar som andre appar har sett opp. Fjernkontrollen sluttar å styra eininga til han vert sett opp på nytt.</string>
++    <string name="clear_done">Fjernkontrolloppsettet er fjerna</string>
++    <string name="clear_failed">Fekk ikkje kontakt med fjernkontrollen</string>
++</resources>
+diff --git a/packages/RemoteButtons/res/values-sq/strings.xml b/packages/RemoteButtons/res/values-sq/strings.xml
+new file mode 100644
+index 0000000..0db6644
+--- /dev/null
++++ b/packages/RemoteButtons/res/values-sq/strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="action_yes">Po</string>
++</resources>
+diff --git a/packages/RemoteButtons/res/values-zh-rCN/strings.xml b/packages/RemoteButtons/res/values-zh-rCN/strings.xml
+new file mode 100644
+index 0000000..ccc4811
+--- /dev/null
++++ b/packages/RemoteButtons/res/values-zh-rCN/strings.xml
+@@ -0,0 +1,45 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="app_name">遥控器</string>
++    <string name="settings_title">设置遥控器</string>
++    <string name="permission_needed">需要蓝牙权限来设置遥控器</string>
++    <string name="welcome_description">遥控器可以使用红外线开关你的电视、回音壁或功放，并改变其音量。</string>
++    <string name="status_configured">为%1$s配置</string>
++    <string name="status_not_configured">未进行任何设置。</string>
++    <string name="action_set_up">设置</string>
++    <string name="action_clear">清除</string>
++    <string name="notice_title">使用此遥控器来控制电视</string>
++    <string name="notice_description">系统将逐一尝试不同的编码。每次尝试时都会播放音乐，以便您听出遥控器是否成功改变了音量。请确保设备未静音。</string>
++    <string name="device_type_title">遥控器会控制什么设备？</string>
++    <string name="device_type_tv">仅电视</string>
++    <string name="device_type_soundbar">一个回音壁</string>
++    <string name="device_type_receiver">一个功放</string>
++    <string name="brand_title_tv">你的电视是什么品牌？</string>
++    <string name="brand_title_soundbar">你的回音壁是什么品牌？</string>
++    <string name="brand_title_receiver">你的功放是什么品牌？</string>
++    <string name="pairing_programming">正在向遥控器发送编码…</string>
++    <string name="pairing_title">测试音量键</string>
++    <string name="pairing_description">将遥控器指向设备并按音量加减键。音量改变了吗？</string>
++    <string name="pairing_attempt">%1$d/%2$d 已配置</string>
++    <string name="pairing_error_title">无法为遥控器编程</string>
++    <string name="pairing_error_description">确保遥控器已配对且靠近设备（%1$s）</string>
++    <string name="code_set_item">代码设为 %1$d</string>
++    <string name="action_yes">是</string>
++    <string name="action_no">不，尝试下一个</string>
++    <string name="action_choose_code_set">选择一个编码组合</string>
++    <string name="action_try_again">再试一次</string>
++    <string name="action_skip">跳过此编码</string>
++    <string name="action_other_brand">选择另一个品牌</string>
++    <string name="done_title">这个遥控器现在会控制你的%1$s</string>
++    <string name="done_description">电源和音量键会发送红外信号</string>
++    <string name="failed_title">没有 %1$s 代码可用</string>
++    <string name="failed_description">你可以再试一次，或者选择另一品牌。有些设备会以不同名称销售</string>
++    <string name="clear_title">清除遥控器的红外设置？</string>
++    <string name="clear_description">从遥控器中移除红外编码，包括被其他应用设置的。遥控器会停止控制你的设备，直到它被重新设置。</string>
++    <string name="clear_done">遥控器设置已清除</string>
++    <string name="clear_failed">遥控器无法到达</string>
++</resources>
+diff --git a/packages/RemoteButtons/res/values-zh-rHK/strings.xml b/packages/RemoteButtons/res/values-zh-rHK/strings.xml
+index d2e29a1..98107cb 100644
+--- a/packages/RemoteButtons/res/values-zh-rHK/strings.xml
++++ b/packages/RemoteButtons/res/values-zh-rHK/strings.xml
+@@ -4,5 +4,24 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
++    <string name="settings_title">設定遙控器按鍵</string>
++    <string name="welcome_description">遙控器可透過紅外線開關您的電視、Soundbar 或 AV 擴音機，並調整音量。</string>
++    <string name="status_configured">已為 %1$s 設定</string>
++    <string name="notice_title">使用此遙控器控制電視</string>
++    <string name="notice_description">系統會逐一測試編碼。每次測試都會播放音樂，讓您確認確認遙控器能否調整音量。請確保沒有開啟靜音。</string>
++    <string name="pairing_attempt">第 %1$d 個編碼組（共 %2$d 組）</string>
++    <string name="pairing_error_description">請確保遙控器已配對並位於附近。（%1$s）</string>
++    <string name="code_set_item">編碼組 %1$d</string>
+     <string name="action_yes">是</string>
++    <string name="action_choose_code_set">選擇編碼組</string>
++    <string name="action_skip">略過此編碼組</string>
++    <string name="action_other_brand">選擇其他品牌</string>
++    <string name="done_title">遙控器現可控制您的 %1$s 裝置</string>
++    <string name="done_description">電源鍵和音量鍵會傳送紅外線指令。</string>
++    <string name="failed_title">所有 %1$s 編碼組均無效</string>
++    <string name="failed_description">您可以重試這些編碼組，或選擇其他品牌。部分裝置可能會以不同品牌名稱出售。</string>
++    <string name="clear_title">要清除遙控器的紅外線設定嗎？</string>
++    <string name="clear_description">這會清除遙控器儲存的紅外線編碼，包括其他應用程式設定的編碼。重新設定前，遙控器將無法控制您的裝置。</string>
++    <string name="clear_done">已清除遙控器設定</string>
++    <string name="clear_failed">無法連接遙控器</string>
+ </resources>
+-- 
+2.56.1
+

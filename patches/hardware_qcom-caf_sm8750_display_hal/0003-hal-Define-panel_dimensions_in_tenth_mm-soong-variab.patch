@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 45ecd39c19d1070bbfa2f2fea817b2475f2e3164 Mon Sep 17 00:00:00 2001
 From: Iscle <albertiscle9@gmail.com>
 Date: Thu, 12 Nov 2026 01:42:19 +0100
 Subject: [PATCH 3/3] hal: Define `panel_dimensions_in_tenth_mm` soong variable
@@ -30,3 +30,6 @@ index faae6e8b..e43ed895 100644
          var3 : {
              enabled: false,
              conditions_default: {
+-- 
+2.56.1
+

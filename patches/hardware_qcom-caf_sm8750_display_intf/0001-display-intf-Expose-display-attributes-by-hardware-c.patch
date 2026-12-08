@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 0d0f9f524258cf21f849bff5abf35bb82ad6f78a Mon Sep 17 00:00:00 2001
 From: Iscle <albertiscle9@gmail.com>
 Date: Wed, 11 Nov 2026 17:09:00 +0100
 Subject: [PATCH] display-intf: Expose display attributes by hardware config
@@ -40,3 +40,6 @@ index 01f7010..ecb26dc 100644
    virtual DisplayError TryDrawMethod(Display display,
                                       DisplayDrawMethod drawMethod) = 0;
  
+-- 
+2.56.1
+

@@ -1,0 +1,283 @@
+From 0c6f4fc50e12f02cda754d44beab80a8179dd336 Mon Sep 17 00:00:00 2001
+From: Adel Ailane <adel.ailane@proton.me>
+Date: Sun, 29 Nov 2026 11:26:45 +0100
+Subject: [PATCH 02/16] RemoteButtons: Only offer to set up the buttons of
+ remotes with infrared
+
+Some Xiaomi remotes only have Bluetooth, and lack the infrared service
+the buttons are programmed through. Like the stock firmware, check for
+it when a Bluetooth LE device first connects, and only show the "Set up
+remote buttons" entry while a remote that has it is paired: TV Settings
+hides an entry while its provider is disabled.
+
+Assisted-by: LLM
+Change-Id: I6cdcd34cf62774eb714acd71144b7d7515455d9f
+---
+ packages/RemoteButtons/AndroidManifest.xml    | 15 ++-
+ .../remote/xiaomi/XiaomiRemoteProgrammer.kt   | 10 ++
+ .../remotebuttons/settings/IrSliceProvider.kt |  1 +
+ .../settings/RemotePresenceReceiver.kt        | 97 +++++++++++++++++++
+ .../remotebuttons/settings/RemoteRegistry.kt  | 73 ++++++++++++++
+ 5 files changed, 195 insertions(+), 1 deletion(-)
+ create mode 100644 packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemotePresenceReceiver.kt
+ create mode 100644 packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemoteRegistry.kt
+
+diff --git a/packages/RemoteButtons/AndroidManifest.xml b/packages/RemoteButtons/AndroidManifest.xml
+index a2469d6..6a5e665 100644
+--- a/packages/RemoteButtons/AndroidManifest.xml
++++ b/packages/RemoteButtons/AndroidManifest.xml
+@@ -8,6 +8,7 @@
+ 
+     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS_PRIVILEGED" />
++    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+ 
+     <uses-feature
+         android:name="android.hardware.bluetooth_le"
+@@ -32,15 +33,27 @@
+             android:exported="false"
+             android:launchMode="singleTask" />
+ 
+-        <!-- TV Settings > Remotes & Accessories > Set up remote buttons -->
++        <!-- TV Settings > Remotes & Accessories > Set up remote buttons. Enabled while a Xiaomi
++             remote with infrared is paired, see RemoteRegistry. -->
+         <provider
+             android:name=".settings.IrSliceProvider"
+             android:authorities="org.lineageos.remotebuttons.slice"
++            android:enabled="false"
+             android:exported="true">
+             <intent-filter>
+                 <action android:name="android.intent.action.VIEW" />
+                 <category android:name="android.app.slice.category.SLICE" />
+             </intent-filter>
+         </provider>
++
++        <receiver
++            android:name=".settings.RemotePresenceReceiver"
++            android:exported="true">
++            <intent-filter>
++                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
++                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
++                <action android:name="android.intent.action.BOOT_COMPLETED" />
++            </intent-filter>
++        </receiver>
+     </application>
+ </manifest>
+diff --git a/packages/RemoteButtons/src/org/lineageos/remotebuttons/remote/xiaomi/XiaomiRemoteProgrammer.kt b/packages/RemoteButtons/src/org/lineageos/remotebuttons/remote/xiaomi/XiaomiRemoteProgrammer.kt
+index 4d7db4e..2bc1270 100644
+--- a/packages/RemoteButtons/src/org/lineageos/remotebuttons/remote/xiaomi/XiaomiRemoteProgrammer.kt
++++ b/packages/RemoteButtons/src/org/lineageos/remotebuttons/remote/xiaomi/XiaomiRemoteProgrammer.kt
+@@ -78,6 +78,16 @@ class XiaomiRemoteProgrammer : RemoteProgrammer {
+         val KEY_CHAR: UUID = UUID.fromString("0000b005-0000-1000-8000-00805f9b34fb")
+         val PARAM_CHAR: UUID = UUID.fromString("0000c001-0000-1000-8000-00805f9b34fb")
+ 
++        /**
++         * Whether [session]'s remote can be programmed: some Xiaomi remotes have no infrared, and
++         * then lack this service, like the stock firmware checks.
++         */
++        fun supports(session: GattSession): Boolean {
++            val service = session.service(SERVICE) ?: return false
++            return service.getCharacteristic(KEY_CHAR) != null &&
++                service.getCharacteristic(PARAM_CHAR) != null
++        }
++
+         private const val MTU = 160
+         private const val TYPE_PARAM = 0
+         private val KEY_ORDER =
+diff --git a/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/IrSliceProvider.kt b/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/IrSliceProvider.kt
+index 023f89a..c08aa7c 100644
+--- a/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/IrSliceProvider.kt
++++ b/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/IrSliceProvider.kt
+@@ -24,6 +24,7 @@ import org.lineageos.remotebuttons.repository.SetupRepository
+  *
+  * TV Settings shows the entry when its `bluetooth_ir_entry_slice_uri` string points at this
+  * provider (set with a resource overlay in the device tree) and renders these slices in its panels.
++ * The provider is only enabled while a Xiaomi remote with infrared is paired, see [RemoteRegistry].
+  * TV Settings holds WRITE_SECURE_SETTINGS, so it is granted access without a prompt.
+  */
+ class IrSliceProvider : SliceProvider(Manifest.permission.WRITE_SECURE_SETTINGS) {
+diff --git a/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemotePresenceReceiver.kt b/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemotePresenceReceiver.kt
+new file mode 100644
+index 0000000..3d8641c
+--- /dev/null
++++ b/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemotePresenceReceiver.kt
+@@ -0,0 +1,97 @@
++/*
++ * SPDX-FileCopyrightText: The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.remotebuttons.settings
++
++import android.annotation.SuppressLint
++import android.bluetooth.BluetoothDevice
++import android.bluetooth.BluetoothManager
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.util.Log
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.launch
++import org.lineageos.remotebuttons.remote.GattSession
++import org.lineageos.remotebuttons.remote.xiaomi.XiaomiRemoteProgrammer
++
++/**
++ * Keeps [RemoteRegistry] up to date: a Bluetooth LE device is checked for the infrared service the
++ * first time it connects, and remembered until it is unpaired.
++ *
++ * Bond state changes are not delivered to manifest receivers, but unpairing first disconnects the
++ * device, so remembered devices that are no longer bonded are dropped shortly after a disconnect.
++ */
++@SuppressLint("MissingPermission")
++class RemotePresenceReceiver : BroadcastReceiver() {
++
++    override fun onReceive(context: Context, intent: Intent) {
++        val appContext = context.applicationContext
++        val device =
++            intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
++        when (intent.action) {
++            BluetoothDevice.ACTION_ACL_CONNECTED -> {
++                if (device == null || device.type == BluetoothDevice.DEVICE_TYPE_CLASSIC) return
++                if (device.address in RemoteRegistry.devices(appContext)) return
++                val pending = goAsync()
++                CoroutineScope(Dispatchers.IO).launch {
++                    try {
++                        check(appContext, device)
++                    } finally {
++                        pending.finish()
++                    }
++                }
++            }
++
++            BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
++                if (device == null || device.address !in RemoteRegistry.devices(appContext)) return
++                val pending = goAsync()
++                CoroutineScope(Dispatchers.IO).launch {
++                    try {
++                        // The bond is removed just after the link goes down.
++                        delay(UNPAIR_DELAY_MS)
++                        forgetUnpaired(appContext)
++                    } finally {
++                        pending.finish()
++                    }
++                }
++            }
++
++            // Also catches remotes unpaired while this receiver could not hear about it.
++            Intent.ACTION_BOOT_COMPLETED -> forgetUnpaired(appContext)
++        }
++    }
++
++    private suspend fun check(context: Context, device: BluetoothDevice) {
++        runCatching {
++                GattSession.open(context, device).use { session ->
++                    RemoteRegistry.add(
++                        context,
++                        device.address,
++                        XiaomiRemoteProgrammer.supports(session),
++                    )
++                }
++            }
++            .onFailure { Log.w(TAG, "Cannot check ${device.address}", it) }
++    }
++
++    private fun forgetUnpaired(context: Context) {
++        val bonded =
++            context
++                .getSystemService(BluetoothManager::class.java)
++                .adapter
++                ?.bondedDevices
++                ?.map { it.address }
++                .orEmpty()
++        RemoteRegistry.retain(context, bonded)
++    }
++
++    private companion object {
++        const val TAG = "RemotePresence"
++        const val UNPAIR_DELAY_MS = 3_000L
++    }
++}
+diff --git a/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemoteRegistry.kt b/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemoteRegistry.kt
+new file mode 100644
+index 0000000..087f67a
+--- /dev/null
++++ b/packages/RemoteButtons/src/org/lineageos/remotebuttons/settings/RemoteRegistry.kt
+@@ -0,0 +1,73 @@
++/*
++ * SPDX-FileCopyrightText: The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.remotebuttons.settings
++
++import android.content.ComponentName
++import android.content.Context
++import android.content.pm.PackageManager
++
++/**
++ * The paired Bluetooth LE devices already checked, and the remotes among them that can be
++ * programmed with infrared codes; some Xiaomi remotes only have Bluetooth. Keeps the matching TV
++ * Settings entry enabled while there is one: TV Settings hides an entry while its provider cannot
++ * be resolved.
++ */
++object RemoteRegistry {
++    private const val PREFS = "remote_presence"
++    private const val KEY_DEVICES = "devices"
++    private const val KEY_IR_REMOTES = "ir_remotes"
++
++    // Shown for remotes with infrared only
++    private val IR_COMPONENTS: List<Class<*>> = listOf(IrSliceProvider::class.java)
++
++    fun devices(context: Context): Set<String> = get(context, KEY_DEVICES)
++
++    fun irRemotes(context: Context): Set<String> = get(context, KEY_IR_REMOTES)
++
++    fun add(context: Context, address: String, hasIr: Boolean) {
++        val ir = irRemotes(context).let { if (hasIr) it + address else it - address }
++        save(context, devices(context) + address, ir)
++    }
++
++    /** Forgets the devices not in [bonded]. */
++    fun retain(context: Context, bonded: Collection<String>) {
++        save(
++            context,
++            devices(context).filter { it in bonded }.toSet(),
++            irRemotes(context).filter { it in bonded }.toSet(),
++        )
++    }
++
++    private fun save(context: Context, devices: Set<String>, irRemotes: Set<String>) {
++        prefs(context)
++            .edit()
++            .putStringSet(KEY_DEVICES, devices)
++            .putStringSet(KEY_IR_REMOTES, irRemotes)
++            .apply()
++        enable(context, IR_COMPONENTS, irRemotes.isNotEmpty())
++    }
++
++    private fun enable(context: Context, components: List<Class<*>>, enabled: Boolean) {
++        val state =
++            if (enabled) {
++                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
++            } else {
++                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
++            }
++        for (component in components) {
++            context.packageManager.setComponentEnabledSetting(
++                ComponentName(context, component),
++                state,
++                PackageManager.DONT_KILL_APP,
++            )
++        }
++    }
++
++    private fun get(context: Context, key: String): Set<String> =
++        prefs(context).getStringSet(key, null).orEmpty()
++
++    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++}
+-- 
+2.56.1
+

@@ -1,0 +1,101 @@
+From 1d099da03289062fe57e793560a0ea3cc788fc52 Mon Sep 17 00:00:00 2001
+From: Bruno Martins <bgcngm@gmail.com>
+Date: Wed, 11 Nov 2026 22:45:43 +0000
+Subject: [PATCH 1/4] sdm: Preserve global PA across STC mode updates
+
+Every color transform update (including the one restored on power on)
+makes STC regenerate the mode HW assets. Its PostBlendPa asset overrides
+the global PA set through QDCM, resetting LiveDisplay picture adjustment.
+
+Cache the last global PA request and replay it after the mode assets
+are converted.
+
+Fixes: https://github.com/LineageOS/issues/issues/736
+Assisted-by: LLM
+Change-Id: I43a7ca3fde6e5a7b4a3dd19476bef6ec3ce8c0f7
+---
+ sdm/libs/core/color_manager.cpp | 29 +++++++++++++++++++++++++++++
+ sdm/libs/core/color_manager.h   |  2 ++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/sdm/libs/core/color_manager.cpp b/sdm/libs/core/color_manager.cpp
+index c71fa9b..c9f0670 100644
+--- a/sdm/libs/core/color_manager.cpp
++++ b/sdm/libs/core/color_manager.cpp
+@@ -52,6 +52,9 @@ DestroyColorInterface ColorManagerProxy::destroy_intf_ = NULL;
+ 
+ GetScPostBlendInterface ColorManagerProxy::create_stc_intf_ = NULL;
+ 
++// QDCM command id that libsdm-disp-vndapis uses to set the global PA (HSIC) config
++static const uint32_t kQdcmCmdSetGlobalPaConfig = 0x17;
++
+ bool NeedsToneMap(const std::vector<Layer> &layers) {
+   for (auto &layer : layers) {
+     if (layer.request.flags.dest_tone_map) {
+@@ -316,6 +319,14 @@ DisplayError ColorManagerProxy::ColorSVCRequestRoute(const PPDisplayAPIPayload &
+   // feature list with paramaters being transformed into target requirement.
+   ret = color_intf_->ColorSVCRequestRoute(in_payload, out_payload, &pp_features_, pending_action);
+ 
++  uint32_t cmd = 0;
++  if (!ret && in_payload.payload && in_payload.size >= sizeof(cmd)) {
++    memcpy(&cmd, in_payload.payload, sizeof(cmd));
++    if (cmd == kQdcmCmdSetGlobalPaConfig) {
++      global_pa_cfg_.assign(in_payload.payload, in_payload.payload + in_payload.size);
++    }
++  }
++
+   if (!stc_intf_) {
+     return ret;
+   }
+@@ -779,10 +790,28 @@ DisplayError ColorManagerProxy::UpdateModeHwassets(int32_t mode_id,
+       DLOGE("Failed to convert hw assets to PP features, error = %d", error);
+     return error;
+   }
++  // The mode assets include PostBlendPa, which overrides the user's global PA
++  ReapplyGlobalPaConfig();
+   pp_features_.MarkAsDirty();
+   return error;
+ }
+ 
++void ColorManagerProxy::ReapplyGlobalPaConfig() {
++  if (global_pa_cfg_.empty()) {
++    return;
++  }
++
++  PPDisplayAPIPayload in_payload(UINT32(global_pa_cfg_.size()), global_pa_cfg_.data());
++  PPDisplayAPIPayload out_payload;
++  PPPendingParams pending_action;
++  DisplayError error = color_intf_->ColorSVCRequestRoute(in_payload, &out_payload, &pp_features_,
++                                                         &pending_action);
++  if (error != kErrorNone) {
++    DLOGW("Failed to reapply global PA config, error = %d", error);
++  }
++  out_payload.DestroyPayload();
++}
++
+ void ColorManagerProxy::DumpColorMetaData(const ColorMetaData &color_metadata) {
+   DLOGI_IF(kTagResources, "Primaries = %d, Range = %d, Transfer = %d, Matrix Coeffs = %d",
+            color_metadata.colorPrimaries, color_metadata.range, color_metadata.transfer,
+diff --git a/sdm/libs/core/color_manager.h b/sdm/libs/core/color_manager.h
+index af24bdf..556c610 100644
+--- a/sdm/libs/core/color_manager.h
++++ b/sdm/libs/core/color_manager.h
+@@ -240,6 +240,7 @@ class ColorManagerProxy : public ColorManagerIntf {
+   void DumpColorMetaData(const ColorMetaData &color_metadata);
+   bool HasNativeModeSupport();
+   DisplayError ApplySwAssets();
++  void ReapplyGlobalPaConfig();
+ 
+   uint32_t display_id_;
+   SDMDisplayType device_type_;
+@@ -261,6 +262,7 @@ class ColorManagerProxy : public ColorManagerIntf {
+   bool prev_idle_fallback_hint_ = false;
+   ColorMode prev_idle_fallback_mode_ = {};
+   struct snapdragoncolor::ColorTransform curr_color_xform_ = {};
++  std::vector<uint8_t> global_pa_cfg_;
+ };
+ 
+ class ColorFeatureCheckingImpl : public FeatureInterface {
+-- 
+2.56.1
+

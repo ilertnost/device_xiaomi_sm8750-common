@@ -1,0 +1,80 @@
+From fffb8401f4adaf906715859477f28126c599ea6c Mon Sep 17 00:00:00 2001
+From: Fyodor Kyslov <kyslov@google.com>
+Date: Wed, 19 Aug 2026 08:13:08 -0700
+Subject: [PATCH 6/9] Fix OOB read in C2SoftApvDec due to mismatched frame
+ dimensions
+
+An attacker could craft an APV Access Unit with multiple frames of
+different dimensions. The dimension attributes were taken from the
+last frame and used to allocate/copy from the primary frame which
+could have smaller dimensions, leading to a heap out-of-bounds read.
+
+This change adds a check in the early validation loop to reject AUs that
+contain frames with mismatched dimensions or exceed max supported dimensions.
+
+Bug: 514734952
+Bug: 548522964
+Test: m libcodec2_soft_apvdec
+Flag: EXEMPT BUGFIX
+Low-Coverage-Reason: Fixing a corner case security issue
+Cherrypick-From: https://googleplex-android-review.googlesource.com/q/commit:42694dbe61b5857715f0a27e522d15c366222f9f
+Merged-In: I7404a058181ec806d55d71f0075eca3da21dd48b
+Change-Id: I7404a058181ec806d55d71f0075eca3da21dd48b
+---
+ media/codec2/components/apv/C2SoftApvDec.cpp | 32 ++++++++++++++++----
+ 1 file changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/media/codec2/components/apv/C2SoftApvDec.cpp b/media/codec2/components/apv/C2SoftApvDec.cpp
+index 0342582c74..244d077a3c 100644
+--- a/media/codec2/components/apv/C2SoftApvDec.cpp
++++ b/media/codec2/components/apv/C2SoftApvDec.cpp
+@@ -962,7 +962,33 @@ void C2SoftApvDec::process(const std::unique_ptr<C2Work>& work,
+             work->result = C2_CORRUPTED;
+             return;
+         }
++        for (int i = 0; i < aui.num_frms; i++) {
++            if (aui.frm_info[i].profile_idc != OAPV_PROFILE_422_10 &&
++                // While 12-bit is not technically supported, the lower 2 bits will be ignored later
++                // when handling P210 format.
++                aui.frm_info[i].profile_idc != OAPV_PROFILE_422_12) {
++                ALOGE("Unsupported profile %d", aui.frm_info[i].profile_idc);
++                work->result = C2_CORRUPTED;
++                return;
++            }
++
++            if (aui.frm_info[i].w > MAX_SUPPORTED_WIDTH ||
++                aui.frm_info[i].h > MAX_SUPPORTED_HEIGHT) {
++                ALOGE("Stream resolution of %dx%d is not supported.", aui.frm_info[i].w,
++                      aui.frm_info[i].h);
++                work->result = C2_CORRUPTED;
++                return;
++            }
+ 
++            if (i > 0 && (aui.frm_info[i].w != aui.frm_info[0].w ||
++                          aui.frm_info[i].h != aui.frm_info[0].h)) {
++                ALOGE("Stream with multiple frames of different dimensions is not supported "
++                      "(%dx%d vs %dx%d).",
++                      aui.frm_info[i].w, aui.frm_info[i].h, aui.frm_info[0].w, aui.frm_info[0].h);
++                work->result = C2_CORRUPTED;
++                return;
++            }
++        }
+         /* create decoding frame buffers */
+         mOutFrames.num_frms = aui.num_frms;
+         if (mOutFrames.num_frms <= 0) {
+@@ -975,12 +1001,6 @@ void C2SoftApvDec::process(const std::unique_ptr<C2Work>& work,
+             oapv_frm_info_t* finfo = &aui.frm_info[i];
+             oapv_frm_t* frm = &mOutFrames.frm[i];
+ 
+-            if (finfo->w > MAX_SUPPORTED_WIDTH || finfo->h > MAX_SUPPORTED_HEIGHT) {
+-                ALOGE("Stream resolution of %dx%d is not supported.", finfo->w, finfo->h);
+-                work->result = C2_CORRUPTED;
+-                return;
+-            }
+-
+             if (finfo->pbu_type == OAPV_PBU_TYPE_PRIMARY_FRAME && !reportResolutionChange) {
+                 if (mWidth != finfo->w || mHeight != finfo->h) {
+                     mWidth = finfo->w;
+-- 
+2.56.1
+

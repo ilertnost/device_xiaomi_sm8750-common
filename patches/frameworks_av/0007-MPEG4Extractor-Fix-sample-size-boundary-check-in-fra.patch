@@ -1,0 +1,50 @@
+From 2f2d4e4ffcb0fe33a7b8caa347ae4888bd55d580 Mon Sep 17 00:00:00 2001
+From: Sohail Nagaraj <sohailnagaraj@google.com>
+Date: Wed, 12 Aug 2026 14:34:34 +0530
+Subject: [PATCH 7/9] MPEG4Extractor: Fix sample size boundary check in
+ fragmentedRead
+
+The 3-argument isInRange(0, capacity, size) overload checks a
+half-open range [0, capacity), returning false when size == capacity.
+Because size is a sample length rather than an index, a sample of
+size N safely fits in a buffer of capacity N.
+
+Update both check sites in fragmentedRead to pass capacity + 1 (i.e.
+mBuffer->size() + 1 and max_size + 1) to isInRange to accommodate the
+inclusive upper bound required for sample sizes.
+
+Bug: 545140195
+Test: atest ExtractorUnitTest
+Flag: EXEMPT BUGFIX
+Cherrypick-From: https://googleplex-android-review.googlesource.com/q/commit:57148d21c50008b8a8ad904c217a5a5599b06fa2
+Merged-In: Ie73f91f753a07a9d3e2544de2165a215f50e29bb
+Change-Id: Ie73f91f753a07a9d3e2544de2165a215f50e29bb
+---
+ media/module/extractors/mp4/MPEG4Extractor.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/media/module/extractors/mp4/MPEG4Extractor.cpp b/media/module/extractors/mp4/MPEG4Extractor.cpp
+index 46c28574e9..9d16657195 100644
+--- a/media/module/extractors/mp4/MPEG4Extractor.cpp
++++ b/media/module/extractors/mp4/MPEG4Extractor.cpp
+@@ -7497,7 +7497,7 @@ media_status_t MPEG4Source::fragmentedRead(
+ 
+     if (!mIsAVC && !mIsHEVC && !mIsVVC && !(mIsDolbyVision && mNALLengthSize)) {
+         if (newBuffer) {
+-            if (!isInRange((size_t)0u, mBuffer->size(), size)) {
++            if (!isInRange((size_t)0u, mBuffer->size() + 1, size)) {
+                 mBuffer->release();
+                 mBuffer = NULL;
+ 
+@@ -7560,7 +7560,7 @@ media_status_t MPEG4Source::fragmentedRead(
+         bool isMalFormed = false;
+         int32_t max_size;
+         if (!AMediaFormat_getInt32(mFormat, AMEDIAFORMAT_KEY_MAX_INPUT_SIZE, &max_size)
+-                || !isInRange((size_t)0u, (size_t)max_size, size)) {
++                || !isInRange((size_t)0u, (size_t)max_size + 1, size)) {
+             isMalFormed = true;
+         } else {
+             data = mSrcBuffer;
+-- 
+2.56.1
+

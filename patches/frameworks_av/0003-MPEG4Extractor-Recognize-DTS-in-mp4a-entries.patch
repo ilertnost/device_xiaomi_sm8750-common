@@ -1,0 +1,40 @@
+From 83036dad2e5c7ccbe60ec6b6251b477728c3346a Mon Sep 17 00:00:00 2001
+From: Adel Ailane <adel.ailane@proton.me>
+Date: Mon, 9 Nov 2026 04:38:10 +0100
+Subject: [PATCH 3/9] MPEG4Extractor: Recognize DTS in mp4a entries
+
+DTS can also be stored as an mp4a sample entry with object type
+0xA9 (DTS), 0xAA (DTS-HD High Resolution) or 0xAB (DTS-HD Master
+Audio), as FFmpeg does by default, which was taken for AAC.
+
+Assisted-by: LLM
+Change-Id: Ie3e64ee73695faf0b319946f5b79dcf03d40d45e
+---
+ media/module/extractors/mp4/MPEG4Extractor.cpp | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/media/module/extractors/mp4/MPEG4Extractor.cpp b/media/module/extractors/mp4/MPEG4Extractor.cpp
+index b9e29207a5..46c28574e9 100644
+--- a/media/module/extractors/mp4/MPEG4Extractor.cpp
++++ b/media/module/extractors/mp4/MPEG4Extractor.cpp
+@@ -5269,6 +5269,17 @@ status_t MPEG4Extractor::updateAudioTrackInfoFromESDS_MPEG4Audio(
+         return OK;
+     }
+ 
++    if (objectTypeIndication >= 0xA9 && objectTypeIndication <= 0xAB) {
++        // DTS (0xA9), DTS-HD High Resolution (0xAA) and Master Audio (0xAB) in an mp4a entry
++        if (mLastTrack == NULL)
++            return ERROR_MALFORMED;
++
++        AMediaFormat_setString(mLastTrack->meta, AMEDIAFORMAT_KEY_MIME,
++                objectTypeIndication == 0xA9 ? MEDIA_MIMETYPE_AUDIO_DTS
++                                             : MEDIA_MIMETYPE_AUDIO_DTS_HD);
++        return OK;
++    }
++
+     if (mLastTrack != NULL) {
+         uint32_t maxBitrate = 0;
+         uint32_t avgBitrate = 0;
+-- 
+2.56.1
+

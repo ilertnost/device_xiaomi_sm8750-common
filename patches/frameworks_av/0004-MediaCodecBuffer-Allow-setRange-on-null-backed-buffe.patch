@@ -1,0 +1,47 @@
+From 2630106884ea0dfc6daa9967ef5fdf95a1f6a078 Mon Sep 17 00:00:00 2001
+From: Christian Hoffmann <chrmhoffmann@gmail.com>
+Date: Sun, 22 Nov 2026 22:12:20 +0100
+Subject: [PATCH 4/9] MediaCodecBuffer: Allow setRange on null-backed buffers
+
+Commit 97c661c716 ("MediaCodecBuffer: use setRangeWithStatus instead of
+setRange") switched MediaCodecBuffer::setRange() to call
+ABuffer::setRangeWithStatus(), which returns NO_MEMORY whenever
+mData == nullptr.
+
+Legacy OMX secure playback (ACodec / ACodecBufferChannel) uses
+SecureBuffer, which intentionally wraps new ABuffer(nullptr, size)
+because secure memory is not CPU-mapped. Since
+ACodecBufferChannel::queueSecureInputBuffer() and
+attachEncryptedBuffer() ignore the return value of setRange(),
+mRangeLength remained stuck at the full buffer capacity on every
+encrypted frame, feeding trailing garbage to the hardware decoder and
+causing hangs / OMX_ErrorHardware during Widevine L1 playback.
+
+Validate offset and size against mBuffer->capacity() directly before
+calling mBuffer->setRange(), preserving the out-of-bounds protection
+while restoring SecureBuffer support without changing
+ABuffer::setRangeWithStatus().
+
+Assisted-by: LLM
+Change-Id: Ic59c45fae9e7656784bf2b2496a51518c8a00eb7
+---
+ media/libmedia/MediaCodecBuffer.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/media/libmedia/MediaCodecBuffer.cpp b/media/libmedia/MediaCodecBuffer.cpp
+index 68ae3eacf2..f2c50f6b14 100644
+--- a/media/libmedia/MediaCodecBuffer.cpp
++++ b/media/libmedia/MediaCodecBuffer.cpp
+@@ -52,6 +52,9 @@ size_t MediaCodecBuffer::offset() const {
+ }
+ 
+ status_t MediaCodecBuffer::setRange(size_t offset, size_t size) {
++    if (offset > mBuffer->capacity() || size > mBuffer->capacity() - offset) {
++        return BAD_VALUE;
++    }
+     mBuffer->setRange(offset, size);
+     return OK;
+ }
+-- 
+2.56.1
+

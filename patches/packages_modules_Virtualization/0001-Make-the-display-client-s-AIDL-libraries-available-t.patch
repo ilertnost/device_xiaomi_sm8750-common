@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From dc8403ea2a35b91d9dc949cbf2ab0569b8bf0c43 Mon Sep 17 00:00:00 2001
 From: Iscle <albertiscle9@gmail.com>
 Date: Fri, 13 Nov 2026 13:14:00 +0100
 Subject: [PATCH] Make the display client's AIDL libraries available to the
@@ -40,3 +40,6 @@ index 4baf67dac..12a6cad4e 100644
                  "com.android.virt",
                  "com.android.compos",
              ],
+-- 
+2.56.1
+
