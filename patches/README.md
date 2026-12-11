@@ -11,6 +11,16 @@ The layout follows `android_device_xiaomi_dada`:
 `device/xiaomi/sm8750-common/patches/apply-patches.sh` on
 `source build/envsetup.sh`.
 
+## What the series targets
+
+The framework patches are the net changes over the upstream LineageOS 24
+branches, not over Evolution X: they carry Albert Iscle's device fixes
+(camera stream sizes, display attribute indexing, fingerprint, IR,
+PowerShare, MiSys camera service, Euicc) plus our own additions (Bluetooth
+offload, btconfigstore visibility, platform_testing).  They apply to stock
+LineageOS 24 and to AOSP-derived ROMs such as DerpFest, so a builder does
+not have to pull the xiaomi-dada or ilertnost framework forks.
+
 ## Layout
 
 ```
@@ -99,17 +109,17 @@ their owners and pinned to the commits the patches were generated against:
 
 | Project | Owner | Patch base |
 |---|---|---|
-| `frameworks/av` | Evolution-X | `80917b1522` |
-| `frameworks/native` | Evolution-X | `8c23b549b2` |
+| `frameworks/av` | LineageOS | `a4cbc7eac8` |
+| `frameworks/native` | LineageOS | `2366c0f2` |
 | `external/crosvm` | AOSP | `c7dd8d6950` |
 | `external/rust/rutabaga_gfx` | AOSP | `1f181b0b3e` |
 | `packages/modules/Virtualization` | AOSP | `22f1c9ee92` |
-| `hardware/xiaomi` | LineageOS | `fb0a2d51c7` |
-| `hardware/qcom-caf/sm8750/display/hal` | LineageOS | `5b970807ee` |
-| `hardware/qcom-caf/sm8750/display/core` | LineageOS | `89aa1914da` |
-| `hardware/qcom-caf/sm8750/display/intf` | LineageOS | `19b5c055b4` |
+| `hardware/xiaomi` | LineageOS | `b520cc28` |
+| `hardware/qcom-caf/sm8750/display/hal` | LineageOS | `d25bacb3` |
+| `hardware/qcom-caf/sm8750/display/core` | LineageOS | `2a8af581` |
+| `hardware/qcom-caf/sm8750/display/intf` | LineageOS | `dcc98e48` |
 | `packages/modules/Bluetooth` | AOSPA (`calcite`) | `9c594d1eb4` |
-| `frameworks/base` | Evolution-X | `eccf1d3480` |
+| `frameworks/base` | LineageOS | `abe81da4` |
 | `platform_testing` | AOSP | `e708714e9` |
 | `vendor/qcom/opensource/interfaces` | LineageOS | `9deaa7b` |
 
@@ -151,21 +161,21 @@ carries HyperOS blobs. Its patches live under
 
 | Project | Patches | Purpose |
 |---|---:|---|
-| `frameworks/av` | 9 | camera stream sizes, media extractor OOB fixes, audiopolicy |
-| `frameworks/native` | 2 | SF protected client target, touch occlusion bypass |
+| `frameworks/av` | 2 | camera stream sizes, audiopolicy VoIP output |
+| `frameworks/native` | 1 | SF protected client target for camera layers |
 | `external/crosvm` | 2 | Android.bp visibility for vendor/platform |
 | `external/rust/rutabaga_gfx` | 1 | Android.bp visibility |
 | `packages/modules/Virtualization` | 1 | display client AIDL for the platform |
-| `hardware/xiaomi` | 16 | fingerprint, MiSys, IR, powershare, sensors, touchfeature, Euicc, translations |
+| `hardware/xiaomi` | 10 | fingerprint, MiSys, IR, powershare, sensors, touchfeature, Euicc |
 | `hardware/qcom-caf/sm8750/display/hal` | 3 | getDisplayAttributes, xiaomi_rgb_notifier, panel size |
-| `hardware/qcom-caf/sm8750/display/core` | 4 | getDisplayAttributes, light sensor, panel size, STC PA |
+| `hardware/qcom-caf/sm8750/display/core` | 3 | getDisplayAttributes, light sensor, panel size |
 | `hardware/qcom-caf/sm8750/display/intf` | 1 | display attributes by hardware composer |
 | `packages/modules/Bluetooth` | 9 | CLO stack build warnings, unused parameters, LTV sscanf width |
 | `frameworks/base` | 1 | aptX Adaptive mapped to the offload codec list |
 | `platform_testing` | 1 | drop `BluetoothInstrumentationTests` from continuous tests |
 | `vendor/qcom/opensource/interfaces` | 1 | btconfigstore HIDL visible to `com.android.bt` |
 
-51 active patches in total. Backups: 2 `hardware/dolby` patches, the
+36 active patches in total. Backups: 2 `hardware/dolby` patches, the
 pre-rebase series under `_committed/pre-rebase-2026-12-09/` (including
 Bluetooth), and 1 optional classic aptX patch.
 
