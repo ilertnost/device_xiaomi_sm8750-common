@@ -1,0 +1,31 @@
+From 7b4020283e7f87647349e9bfa9396b49b850c198 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 17:11:23 +0300
+Subject: [PATCH] continuous_instrumentation_tests: drop
+ BluetoothInstrumentationTests
+
+The Qualcomm CLO Bluetooth stack used by this tree (AOSPA calcite
+packages/modules/Bluetooth) comments out the AOSP com.android.bluetooth
+instrumentation test module; only GoogleBluetoothInstrumentationTests
+is provided now.  Keep soong from failing on the undefined module.
+
+Change-Id: I88a7c271997f598e680e4c4969eb34e2eb694c8f
+---
+ Android.bp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Android.bp b/Android.bp
+index decbd99cd..9b44be625 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -590,7 +590,9 @@ test_package {
+ 
+     tests: [
+         "HelloWorldTests",
+-        "BluetoothInstrumentationTests",
++        // Removed in the Qualcomm CLO Bluetooth stack (AOSPA calcite): the
++        // AOSP com.android.bluetooth test module is commented out there.
++        // "BluetoothInstrumentationTests",
+         "LongevityPlatformLibTests",
+         "ManagedProvisioningTests",
+         "FrameworksCoreTests",

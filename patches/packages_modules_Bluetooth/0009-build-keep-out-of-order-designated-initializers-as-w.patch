@@ -1,0 +1,29 @@
+From 8553481b62a5f62bdafd39810e95590afb7c652c Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:58:26 +0300
+Subject: [PATCH] build: keep out-of-order designated initializers as warnings
+
+The QSSI code uses them in several places; clang initialises the fields
+correctly, the diagnostic is about C++20 ordering.  Format strings stay
+fatal.
+---
+ Android.bp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/Android.bp b/Android.bp
+index 00fbc9c678..8cdcdb3c09 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -77,9 +77,10 @@ cc_defaults {
+         "-Wextra",
+         // TODO(b/369381361) Enfore -Wmissing-prototypes
+         // "-Wmissing-prototypes",
+-        // Override global.go that demote the error to a warning
++        // Keep format errors fatal; the QSSI initializer ordering is a
++        // conformance warning only (clang initialises the fields correctly).
+         "-Werror=format",
+-        "-Werror=reorder-init-list",
++        "-Wno-error=reorder-init-list",
+         // The Qualcomm CLO code is not clean for the unused-* family with
+         // this toolchain and Qualcomm ships with these as warnings only.
+         // Keep them visible but do not fail the build on them.

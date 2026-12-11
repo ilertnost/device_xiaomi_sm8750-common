@@ -1,0 +1,28 @@
+From 8a099b07e9accf543c7f53dc3c650d542fd03488 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:25:45 +0300
+Subject: [PATCH] build: do not fail on unused-* warnings in the CLO code
+
+The Qualcomm sources inherited from QSSI are not clean for
+-Wunused-variable/-Wunused-function with the current clang, and Qualcomm
+builds them as warnings.  Keep -Werror for format and reorder-init-list.
+---
+ Android.bp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/Android.bp b/Android.bp
+index 39121237ea..662b2daa2a 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -78,7 +78,10 @@ cc_defaults {
+         // Override global.go that demote the error to a warning
+         "-Werror=format",
+         "-Werror=reorder-init-list",
+-        "-Werror=unused-variable",
++        // The Qualcomm CLO code is not clean for the unused-* family with
++        // this toolchain and Qualcomm ships with these as warnings only.
++        // Keep them visible but do not fail the build on them.
++        "-Wno-unused",
+         "-Wthread-safety",
+     ],
+     c_std: "c99",

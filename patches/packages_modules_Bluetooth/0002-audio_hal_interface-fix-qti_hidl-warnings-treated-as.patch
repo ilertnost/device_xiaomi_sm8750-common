@@ -1,0 +1,50 @@
+From 80912dfcbf95416cb7ff3a85ce21eaecadf20a8c Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:12:55 +0300
+Subject: [PATCH] audio_hal_interface: fix qti_hidl warnings treated as errors
+
+The CLO qti_hidl client had a designated initializer out of declaration
+order and two leftovers (bitrate, cis_count) that newer clang rejects with
+-Werror=reorder-init-list / -Werror=unused-variable.  Behaviour is
+unchanged.
+---
+ system/audio_hal_interface/qti_hidl/a2dp_encoding.cc   | 3 ---
+ system/audio_hal_interface/qti_hidl/client_interface.h | 4 ++--
+ 2 files changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc b/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc
+index bfb9852aea..685607bbf3 100644
+--- a/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc
++++ b/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc
+@@ -539,7 +539,6 @@ bool a2dp_get_selected_hal_codec_config(CodecConfiguration* codec_config) {
+   A2dpCodecConfig* a2dp_config = bta_av_get_a2dp_current_codec();
+   uint8_t p_codec_info[AVDT_CODEC_SIZE];
+   uint8_t codec_type;
+-  uint32_t bitrate = 0;
+   tA2DP_ENCODER_INIT_PEER_PARAMS peer_param;
+   if (codec_config == nullptr) {
+     return false;
+@@ -859,8 +858,6 @@ bool a2dp_get_selected_hal_codec_config_2_1(CodecConfiguration_2_1* codec_config
+   A2dpCodecConfig* a2dp_config = bta_av_get_a2dp_current_codec();
+   uint8_t p_codec_info[AVDT_CODEC_SIZE];
+   uint8_t codec_type;
+-  uint32_t bitrate = 0;
+-  int cis_count = 2;
+   tA2DP_ENCODER_INIT_PEER_PARAMS peer_param;
+   if (codec_config == nullptr) {
+     return false;
+diff --git a/system/audio_hal_interface/qti_hidl/client_interface.h b/system/audio_hal_interface/qti_hidl/client_interface.h
+index 1b4e030300..cba1672d78 100644
+--- a/system/audio_hal_interface/qti_hidl/client_interface.h
++++ b/system/audio_hal_interface/qti_hidl/client_interface.h
+@@ -225,8 +225,8 @@ public:
+ 
+   static constexpr PcmParameters kInvalidPcmConfiguration = {
+           .sampleRate = SampleRate::RATE_UNKNOWN,
+-          .bitsPerSample = BitsPerSample::BITS_UNKNOWN,
+-          .channelMode = ChannelMode::UNKNOWN};
++          .channelMode = ChannelMode::UNKNOWN,
++          .bitsPerSample = BitsPerSample::BITS_UNKNOWN};
+ 
+ private:
+   // Helper function to connect to an IBluetoothAudioProvider

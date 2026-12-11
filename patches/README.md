@@ -52,7 +52,7 @@ Directories starting with `_` are ignored by the script:
 - `_committed/` — patches whose changes are already committed in their own
   repositories.  `_committed/pre-rebase-2026-12-09/` holds the series that
   the 2026-12-09 xiaomi-dada rebase superseded, including the Bluetooth ones
-  (the stock Evolution X stack is used, see `dada.xml`);
+  (the tree now uses AOSPA's `calcite` branch, see `dada.xml`);
 - `_optional/` — experimental patches (classic aptX Adaptive);
 - `_forked-blob-repos/` — patch backups for repositories that remain forks
   (for example `hardware/dolby`).
@@ -108,8 +108,10 @@ their owners and pinned to the commits the patches were generated against:
 | `hardware/qcom-caf/sm8750/display/hal` | LineageOS | `5b970807ee` |
 | `hardware/qcom-caf/sm8750/display/core` | LineageOS | `89aa1914da` |
 | `hardware/qcom-caf/sm8750/display/intf` | LineageOS | `19b5c055b4` |
-| `packages/modules/Bluetooth` | Evolution-X | `00f2fc1131` |
-| `vendor/qcom/opensource/interfaces` | LineageOS | `b75ec20e94` |
+| `packages/modules/Bluetooth` | AOSPA (`calcite`) | `9c594d1eb4` |
+| `frameworks/base` | Evolution-X | `eccf1d3480` |
+| `platform_testing` | AOSP | `e708714e9` |
+| `vendor/qcom/opensource/interfaces` | LineageOS | `9deaa7b` |
 
 The display projects keep the parent manifest layout
 `hardware/qcom-caf/sm8750/display/{core,hal,intf}`. The HAL must not be checked
@@ -158,10 +160,12 @@ carries HyperOS blobs. Its patches live under
 | `hardware/qcom-caf/sm8750/display/hal` | 3 | getDisplayAttributes, xiaomi_rgb_notifier, panel size |
 | `hardware/qcom-caf/sm8750/display/core` | 4 | getDisplayAttributes, light sensor, panel size, STC PA |
 | `hardware/qcom-caf/sm8750/display/intf` | 1 | display attributes by hardware composer |
-| `packages/modules/Bluetooth` | 0 | stock Evolution X; local patches kept in `_committed` |
-| `vendor/qcom/opensource/interfaces` | 1 | `codecSpecific` in classicVendorConfiguration |
+| `packages/modules/Bluetooth` | 9 | CLO stack build warnings, unused parameters, LTV sscanf width |
+| `frameworks/base` | 1 | aptX Adaptive mapped to the offload codec list |
+| `platform_testing` | 1 | drop `BluetoothInstrumentationTests` from continuous tests |
+| `vendor/qcom/opensource/interfaces` | 1 | btconfigstore HIDL visible to `com.android.bt` |
 
-40 active patches in total. Backups: 2 `hardware/dolby` patches, the
+51 active patches in total. Backups: 2 `hardware/dolby` patches, the
 pre-rebase series under `_committed/pre-rebase-2026-12-09/` (including
 Bluetooth), and 1 optional classic aptX patch.
 

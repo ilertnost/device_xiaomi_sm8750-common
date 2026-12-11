@@ -1,0 +1,24 @@
+From faec507924362875dd8d4c93448ea3a0cfed60ce Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:16:26 +0300
+Subject: [PATCH] le_audio: fix sscanf format width in the LTV property parser
+
+sf/cv/fd/fb/pc are uint8_t; %x writes an unsigned int into them (stack
+corruption and -Werror=format).  Use %hhx.
+---
+ system/bta/le_audio/client_parser.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/system/bta/le_audio/client_parser.cc b/system/bta/le_audio/client_parser.cc
+index 9c9fb56fad..0f9d61cebf 100644
+--- a/system/bta/le_audio/client_parser.cc
++++ b/system/bta/le_audio/client_parser.cc
+@@ -566,7 +566,7 @@ void TestLeXPacRecords(uint8_t* pp, uint16_t codec) {
+                        without_vs_feature);
+     }
+     if (strlen(new_values) > 0) {
+-      sscanf(new_values, "%x %x %x %x %x", &sf, &cv, &fd, &fb, &pc);
++      sscanf(new_values, "%hhx %hhx %hhx %hhx %hhx", &sf, &cv, &fd, &fb, &pc);
+       *(pp + 9) = 0x11;
+       *(pp + 10) = sf;
+       *(pp + 11) = cv;

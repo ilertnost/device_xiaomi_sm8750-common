@@ -1,0 +1,47 @@
+From 35945e0b8f4b710355f0ca0e87e6952f941a8a18 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:19:24 +0300
+Subject: [PATCH] audio_hal_interface: drop unused qti_hidl helpers
+
+a2dp_codec_to_hal_ldac_quality_index() and is_qti_hal_enabled have no
+callers and fail -Werror=unused-function/-Werror=unused-variable.
+---
+ .../qti_hidl/a2dp_encoding.cc                  | 18 ------------------
+ 1 file changed, 18 deletions(-)
+
+diff --git a/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc b/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc
+index 685607bbf3..9e6920676e 100644
+--- a/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc
++++ b/system/audio_hal_interface/qti_hidl/a2dp_encoding.cc
+@@ -492,22 +492,6 @@ ChannelMode a2dp_codec_to_hal_channel_mode(const btav_a2dp_codec_config_t& a2dp_
+   }
+ }
+ 
+-LdacQualityIndex a2dp_codec_to_hal_ldac_quality_index(
+-        const btav_a2dp_codec_config_t& a2dp_codec_config) {
+-  switch (a2dp_codec_config.codec_specific_1) {
+-    case 1000:
+-      return LdacQualityIndex::QUALITY_HIGH;
+-    case 1001:
+-      return LdacQualityIndex::QUALITY_MID;
+-    case 1002:
+-      return LdacQualityIndex::QUALITY_LOW;
+-    case 1003:
+-      return LdacQualityIndex::QUALITY_ABR;
+-    default:
+-      return LdacQualityIndex::QUALITY_ABR;
+-  }
+-}
+-
+ static bool isScramblingEnabled() {
+   uint8_t num_supported_freqs = 0;
+   uint8_t* supported_frequencies =
+@@ -1240,8 +1224,6 @@ void get_hal_version() {
+   }
+ }
+ 
+-static bool is_qti_hal_enabled = false;
+-
+ // Fall back to software encoding as QTI HIDL HAL lacks LHDCv5 offload support.
+ static bool use_hw_a2dp_offload() {
+   if (!btif_av_is_a2dp_offload_enabled()) {

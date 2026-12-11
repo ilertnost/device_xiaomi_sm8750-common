@@ -1,0 +1,39 @@
+From 11e540be91dde568782ed5882afdd46514832318 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Thu, 10 Dec 2026 21:02:19 +0300
+Subject: [PATCH] audio: Map aptX Adaptive to the Bluetooth offload codec list
+
+AUDIO_FORMAT_APTX_ADAPTIVE was missing from the AudioSystem format mapping, so aptX Adaptive was dropped from codecConfigOffloading even when the audio HAL advertised it. Add both the legacy and the extended codec ID mappings.
+---
+ media/java/android/media/AudioSystem.java | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/media/java/android/media/AudioSystem.java b/media/java/android/media/AudioSystem.java
+index ff2cbefd9e11..e433ef245202 100644
+--- a/media/java/android/media/AudioSystem.java
++++ b/media/java/android/media/AudioSystem.java
+@@ -325,6 +325,7 @@ public class AudioSystem
+     //TODO b/415848542: replace with BluetoothCodecType.CODEC_ID_LHDC
+     //Remove with a2dpCreateCodecTypeFromIdApi flag
+     private static final int BLUETOOTH_CODEC_CONFIG_SOURCE_CODEC_TYPE_LHDC = 7;
++    private static final int AUDIO_FORMAT_APTX_ADAPTIVE = 0x27000000;
+     /**
+      * @hide
+      * Convert audio format enum values to Bluetooth codec values
+@@ -337,6 +338,8 @@ public class AudioSystem
+             case AUDIO_FORMAT_APTX: return BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX;
+             case AUDIO_FORMAT_APTX_HD: return BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX_HD;
+             case AUDIO_FORMAT_LDAC: return BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC;
++            case AUDIO_FORMAT_APTX_ADAPTIVE:
++                return BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX_ADAPTIVE;
+             case AUDIO_FORMAT_LHDC: return BLUETOOTH_CODEC_CONFIG_SOURCE_CODEC_TYPE_LHDC;
+             case AUDIO_FORMAT_OPUS: return BluetoothCodecConfig.SOURCE_CODEC_TYPE_OPUS;
+             default:
+@@ -364,6 +367,7 @@ public class AudioSystem
+                 }
+                 yield BluetoothCodecType.CODEC_ID_LDAC;
+             }
++            case AUDIO_FORMAT_APTX_ADAPTIVE -> BluetoothCodecType.CODEC_ID_APTX_AD;
+             case AUDIO_FORMAT_OPUS -> BluetoothCodecType.CODEC_ID_OPUS;
+             case AUDIO_FORMAT_LHDC -> BluetoothCodecType.CODEC_ID_LHDCV5;
+             default -> {

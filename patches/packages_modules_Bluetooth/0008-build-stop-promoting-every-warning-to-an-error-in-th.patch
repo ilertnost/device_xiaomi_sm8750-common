@@ -1,0 +1,43 @@
+From 2223c28eff99d219d5189f72c0aaf1cbb0bd08e6 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:46:18 +0300
+Subject: [PATCH] build: stop promoting every warning to an error in the CLO
+ code
+
+QSSI is built with its own toolchain and is not -Werror clean here.  Keep
+-Werror=format and -Werror=reorder-init-list, plus the unused-* demotions,
+and let the rest stay warnings.  Also avoid copying shared_ptr elements in
+the LE Audio device group loop.
+---
+ Android.bp                           | 4 +++-
+ system/bta/le_audio/device_groups.cc | 2 +-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/Android.bp b/Android.bp
+index 2aa117fa15..00fbc9c678 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -71,7 +71,9 @@ cc_defaults {
+     name: "bluetooth_cflags",
+     cflags: [
+         "-Wall",
+-        "-Werror",
++        // The QSSI sources are not warning-clean with the current clang;
++        // do not turn every warning into an error.  Format and designated
++        // initializer order stay fatal.
+         "-Wextra",
+         // TODO(b/369381361) Enfore -Wmissing-prototypes
+         // "-Wmissing-prototypes",
+diff --git a/system/bta/le_audio/device_groups.cc b/system/bta/le_audio/device_groups.cc
+index a9d9c29a8f..9372504391 100644
+--- a/system/bta/le_audio/device_groups.cc
++++ b/system/bta/le_audio/device_groups.cc
+@@ -103,7 +103,7 @@ bool LeAudioDeviceGroup::IsAnyDeviceConnected(void) const { return NumOfConnecte
+ 
+ bool LeAudioDeviceGroup::IsAnyDeviceDisconnecting(void) const {
+   /* return true if any device is disconnecting or pending*/
+-  for (auto const leAudioDevice : leAudioDevices_) {
++  for (const auto& leAudioDevice : leAudioDevices_) {
+     auto dev = leAudioDevice.lock();
+     if (dev && (dev->conn_id_ != GATT_INVALID_CONN_ID)) {
+       auto state = dev->GetConnectionState();

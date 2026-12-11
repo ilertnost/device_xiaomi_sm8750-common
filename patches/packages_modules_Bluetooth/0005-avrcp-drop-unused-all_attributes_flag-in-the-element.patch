@@ -1,0 +1,24 @@
+From cdaf3346ab6a04fa6883d4c242e252c302298243 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Wed, 9 Dec 2026 20:22:32 +0300
+Subject: [PATCH] avrcp: drop unused all_attributes_flag in the element
+ attributes path
+
+Only the later GetElementAttributes response builder uses the flag; the
+first declaration has no readers.
+---
+ system/profile/avrcp/device.cc | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/system/profile/avrcp/device.cc b/system/profile/avrcp/device.cc
+index d0f4e6088b..31b9f4118c 100644
+--- a/system/profile/avrcp/device.cc
++++ b/system/profile/avrcp/device.cc
+@@ -1122,7 +1122,6 @@ void Device::GetElementAttributesResponse(uint8_t label,
+     log::info("setting ctrl_mtu_ = 672(L2CAP_DEFAULT_MTU)");
+     ctrl_mtu_ = L2CAP_DEFAULT_MTU;
+   }
+-  bool all_attributes_flag = com_android_bluetooth_flags_get_all_element_attributes_empty();
+ 
+   auto response = GetElementAttributesResponseBuilder::MakeBuilder(ctrl_mtu_);
+ 

@@ -97,7 +97,7 @@ for project in "${projects[@]}"; do
     # Result of the whole series on top of the manifest revision.
     safe=${project//\//_}
     index="$TMP/${safe}.index"
-    "${git_dir[@]}" read-tree --index-output="$index" "$base"
+    GIT_INDEX_FILE="$index" "${git_dir[@]}" read-tree "$base"
     applies=true
     for patch in "${patches[@]}"; do
         if ! GIT_INDEX_FILE="$index" "${git_dir[@]}" apply --cached "$patch" 2>"$TMP/err"; then
