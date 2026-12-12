@@ -122,6 +122,7 @@ their owners and pinned to the commits the patches were generated against:
 | `frameworks/base` | LineageOS | `abe81da4` |
 | `platform_testing` | AOSP | `e708714e9` |
 | `vendor/qcom/opensource/interfaces` | LineageOS | `9deaa7b` |
+| `vendor/lineage` | Evolution-X | `5dbb8131` |
 
 The display projects keep the parent manifest layout
 `hardware/qcom-caf/sm8750/display/{core,hal,intf}`. The HAL must not be checked
@@ -174,8 +175,9 @@ carries HyperOS blobs. Its patches live under
 | `frameworks/base` | 1 | aptX Adaptive mapped to the offload codec list |
 | `platform_testing` | 1 | drop `BluetoothInstrumentationTests` from continuous tests |
 | `vendor/qcom/opensource/interfaces` | 1 | btconfigstore HIDL visible to `com.android.bt` |
+| `vendor/lineage` | 1 | Google Discover page off by default |
 
-36 active patches in total. Backups: 2 `hardware/dolby` patches, the
+37 active patches in total. Backups: 2 `hardware/dolby` patches, the
 pre-rebase series under `_committed/pre-rebase-2026-12-09/` (including
 Bluetooth), and 1 optional classic aptX patch.
 

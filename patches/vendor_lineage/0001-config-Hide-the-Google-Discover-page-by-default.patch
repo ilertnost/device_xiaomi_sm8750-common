@@ -1,0 +1,25 @@
+From 400bf675c324b21f59537b990b35bf0979af5f93 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Sat, 12 Dec 2026 23:32:24 +0300
+Subject: [PATCH] config: Hide the Google Discover page by default
+
+The minus one page breaks the launcher animations on dada, so turn it off
+from the box through the device config override the launcher reads.  The
+launcher setting still lets a user bring the page back.
+---
+ overlay/common/frameworks/base/core/res/res/values/config.xml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/overlay/common/frameworks/base/core/res/res/values/config.xml b/overlay/common/frameworks/base/core/res/res/values/config.xml
+index afa7e24b..6c656a8d 100644
+--- a/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -168,6 +168,8 @@
+         <!-- Pixel Launcher: long-press nav handle (LPNH) -->
+         <item>launcher/ANIMATE_LPNH=true</item>
+         <item>launcher/CUSTOM_LPNH_THRESHOLDS=true</item>
++        <!-- Hide the Google Discover page: it breaks the launcher animations. -->
++        <item>launcher/ENABLE_MINUS_ONE=false</item>
+         <item>launcher/ENABLE_LPNH_TWO_STAGES=true</item>
+         <item>launcher/LPNH_HAPTIC_HINT_DELAY=0</item>
+         <item>launcher/LPNH_HAPTIC_HINT_ITERATIONS=50</item>
