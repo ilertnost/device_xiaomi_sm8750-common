@@ -2,17 +2,22 @@
 <!--
   Local manifest for the Xiaomi 15 (dada, SM8750) Evolution X 17 build.
 
-  This is the patch-based variant of dada.xml.  Upstream projects are no
-  longer forked: they come from their original owners and are pinned to the
-  commits the patches in device/xiaomi/sm8750-common/patches were generated
-  against (LineageOS 24, AOSP and AOSPA calcite, state of 2026-12-15).
-  Every series reproduces the tree of the maintained fork exactly.  After
-  repo sync run:
+  This is the patch-based variant of dada.xml.  It does not fork the
+  framework projects: frameworks/av, frameworks/native, the CAF display
+  projects, vendor/qcom/opensource/interfaces, external/crosvm,
+  external/rust/rutabaga_gfx and packages/modules/Virtualization stay the
+  ones the host manifest pins, and all of our and iscle's changes are
+  applied on top of them as patches from device/xiaomi/sm8750-common/patches.
+  That makes the tree buildable on top of any host ROM (LineageOS, DerpFest,
+  Evolution X, ...) without pulling our or xiaomi-dada's framework forks.
+
+  After repo sync run:
 
       source build/envsetup.sh
 
   device/xiaomi/dada/vendorsetup.sh then applies the patches through
-  device/xiaomi/sm8750-common/patches/apply-patches.sh.  To run it manually:
+  device/xiaomi/sm8750-common/patches/apply-patches.sh, using the revision
+  the host manifest pins (refs/remotes/m/*) as the base.  To run it manually:
 
       bash device/xiaomi/sm8750-common/patches/apply-patches.sh \
           device/xiaomi/sm8750-common/patches
@@ -25,6 +30,7 @@
   <remote name="xiaomi-dada" fetch="https://github.com/xiaomi-dada" revision="lineage-24.0" />
   <remote name="lineage" fetch="https://github.com/LineageOS" />
   <remote name="aospa" fetch="https://github.com/AOSPA" />
+  <remote name="evolution" fetch="https://github.com/Evolution-X" />
 
   <!-- Device tree, common tree and proprietary blobs (device-specific) -->
   <project path="device/xiaomi/dada" name="device_xiaomi_dada" remote="ilertnost" revision="lineage-24.0" />
@@ -37,61 +43,10 @@
   <project path="kernel/xiaomi/sm8750-devicetrees" name="android_kernel_xiaomi_sm8750-devicetrees" remote="ilertnost" revision="lineage-24.0" />
   <project path="kernel/xiaomi/sm8750-modules" name="android_kernel_xiaomi_sm8750-modules" remote="ilertnost" revision="lineage-24.0" />
 
-  <!-- hardware/xiaomi: upstream + 10 patches from patches/hardware_xiaomi -->
+  <!-- hardware/xiaomi: not in the usual host manifest, upstream + 10 patches -->
   <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="lineage" revision="b520cc285748b0205ec8202f503fc9d6128b3496" />
 
-  <!--
-      CAF display: upstream, pinned to the patch base.  Keep the parent
-      manifest layout display/{core,hal,intf}; the HAL must not live at the
-      display root, or the build fails with
-      "display/media/mmm_color_fmt.h: file not found".
-  -->
-  <remove-project path="hardware/qcom-caf/sm8750/display/core" />
-  <remove-project path="hardware/qcom-caf/sm8750/display/hal" />
-  <remove-project path="hardware/qcom-caf/sm8750/display/intf" />
-  <project path="hardware/qcom-caf/sm8750/display/core" name="android_vendor_qcom_opensource_display-core" remote="lineage" revision="2a8af58154f27c65cb349d816c2131535fc9a2cc" groups="qcom" />
-  <project path="hardware/qcom-caf/sm8750/display/hal"  name="android_hardware_qcom_display"               remote="lineage" revision="d25bacb3eeef27893673c7cbdb3dfacf2ad9949a" groups="qcom" />
-  <project path="hardware/qcom-caf/sm8750/display/intf" name="android_vendor_qcom_opensource_display-intf" remote="lineage" revision="dcc98e48a6096bcb022920b98f0d03a86867b7ee" groups="qcom" />
-
-  <!--
-      frameworks/av and frameworks/native: upstream LineageOS plus
-      patches/frameworks_av (2) and patches/frameworks_native (1) - the
-      camera stream size, audiopolicy and SurfaceFlinger fixes.
-  -->
-  <remove-project name="frameworks_av" path="frameworks/av" />
-  <project path="frameworks/av"
-           name="android_frameworks_av"
-           remote="lineage"
-           revision="a4cbc7eac824fcf845a8115d23b76807e94fa8d3"
-           groups="pdk,sysui-studio" />
-
-  <remove-project name="frameworks_native" path="frameworks/native" />
-  <project path="frameworks/native"
-           name="android_frameworks_native"
-           remote="lineage"
-           revision="2366c0f273df2d37a667e96c1c267d3459bf4568"
-           groups="pdk,sysui-studio" />
-
-  <!-- Trusted VM (qcrosvm): upstream + Android.bp visibility patches -->
-  <remove-project name="platform/external/crosvm" path="external/crosvm" />
-  <remove-project name="platform/external/rust/rutabaga_gfx" path="external/rust/rutabaga_gfx" />
-  <remove-project name="platform/packages/modules/Virtualization" path="packages/modules/Virtualization" />
-
-  <project path="external/crosvm"
-           name="platform/external/crosvm"
-           remote="aosp"
-           revision="c7dd8d6950912fa5e6fde7ec2d1616e0ddc090f8"
-           groups="pdk" />
-  <project path="external/rust/rutabaga_gfx"
-           name="platform/external/rust/rutabaga_gfx"
-           remote="aosp"
-           revision="1f181b0b3e4b821459f21fd9025cd4c408c4f9ec"
-           groups="pdk" />
-  <project path="packages/modules/Virtualization"
-           name="platform/packages/modules/Virtualization"
-           remote="aosp"
-           revision="22f1c9ee92b146e10c8f5e71338618f77ab1631e"
-           groups="pdk" />
+  <!-- Trusted VM: crosvm-gunyah is not in the host manifest and carries no local changes -->
   <project path="vendor/qcom/opensource/crosvm-gunyah"
            name="android_vendor_qcom_opensource_crosvm-gunyah"
            remote="xiaomi-dada" />
@@ -108,8 +63,8 @@
            revision="lineage-24.0" />
 
   <!--
-      Bluetooth: AOSPA's CLO stack (calcite branch) plus the 9 build patches
-      from patches/packages_modules_Bluetooth.
+      Bluetooth: AOSPA's CLO stack (calcite branch) instead of the host's
+      AOSP one, plus the 9 build patches from patches/packages_modules_Bluetooth.
   -->
   <remove-project name="packages_modules_Bluetooth" path="packages/modules/Bluetooth" />
   <project path="packages/modules/Bluetooth"
@@ -118,18 +73,9 @@
            revision="9c594d1eb40657ca6d1bc392d085b88807fed29d"
            groups="pdk" />
 
-  <!-- vendor/qcom/opensource/interfaces: upstream + btconfigstore visibility patch -->
-  <remove-project name="LineageOS/android_vendor_qcom_opensource_interfaces"
-                  path="vendor/qcom/opensource/interfaces" />
-  <project path="vendor/qcom/opensource/interfaces"
-           name="android_vendor_qcom_opensource_interfaces"
-           remote="lineage"
-           revision="9deaa7bfcd39af9cc2300ea11a5307bd6e375d0e"
-           groups="qcom,qssi" />
-
   <!--
       frameworks/base SystemUI links axquicklook-client.  Upstream removed the
       AxQuickLook project from its manifest, so keep it here as well.
   -->
-  <project path="packages/services/AxQuickLook" name="packages_services_AxQuickLook" remote="evo" />
+  <project path="packages/services/AxQuickLook" name="packages_services_AxQuickLook" remote="evolution" />
 </manifest>

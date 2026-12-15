@@ -100,11 +100,16 @@ for project in "${projects[@]}"; do
     GIT_INDEX_FILE="$index" "${git_dir[@]}" read-tree "$base"
     applies=true
     for patch in "${patches[@]}"; do
+        # Try full context first, then with a single line of context: host
+        # forks move code around, and the patches have to sit on top of
+        # whatever revision the host manifest pins.
         if ! GIT_INDEX_FILE="$index" "${git_dir[@]}" apply --cached "$patch" 2>"$TMP/err"; then
-            log "$project: $(basename "$patch") does not apply to the manifest revision:"
-            sed 's/^/    /' "$TMP/err"
-            applies=false
-            break
+            if ! GIT_INDEX_FILE="$index" "${git_dir[@]}" apply --cached -C1 "$patch" 2>"$TMP/err"; then
+                log "$project: $(basename "$patch") does not apply to the manifest revision:"
+                sed 's/^/    /' "$TMP/err"
+                applies=false
+                break
+            fi
         fi
     done
     $applies || continue
@@ -141,13 +146,20 @@ for project in "${projects[@]}"; do
         # on every machine and needs no git identity.
         from=$(sed -n '/^$/q; s/^From: //p' "$patch")
         email=${from##*<}
-        if ! GIT_COMMITTER_NAME="${from% <*}" GIT_COMMITTER_EMAIL="${email%>}" \
-                "${git_dir[@]}" am -q --committer-date-is-author-date "$patch" >"$TMP/err" 2>&1; then
-            log "$project: failed to apply $(basename "$patch"):"
-            sed 's/^/    /' "$TMP/err"
+        am() {
+            GIT_COMMITTER_NAME="${from% <*}" GIT_COMMITTER_EMAIL="${email%>}" \
+                "${git_dir[@]}" am -q "$@" --committer-date-is-author-date "$patch" \
+                >"$TMP/err" 2>&1
+        }
+        if ! am; then
             "${git_dir[@]}" am --abort >/dev/null 2>&1
-            "${git_dir[@]}" reset -q --hard "$start"
-            continue 2
+            if ! am -C1; then
+                log "$project: failed to apply $(basename "$patch"):"
+                sed 's/^/    /' "$TMP/err"
+                "${git_dir[@]}" am --abort >/dev/null 2>&1
+                "${git_dir[@]}" reset -q --hard "$start"
+                continue 2
+            fi
         fi
     done
     log "$project: applied ${#patches[@]} patch(es)"

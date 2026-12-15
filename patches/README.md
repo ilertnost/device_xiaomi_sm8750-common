@@ -97,17 +97,30 @@ How the script works:
   the result with the working tree;
 - if the tree already matches, it does nothing;
 - if the tree is clean and sits on the base, it applies the patches with
-  `git am`, preserving the author and date;
+  `git am`, preserving the author and date; when full context does not match
+  (a host fork moved the surrounding code), it retries with `-C1`;
 - if there are local changes, an unfinished am/rebase/merge, or similar, it
   reports the project and leaves it untouched.
 
 ## Fork-free manifest
 
 `device/xiaomi/sm8750-common/patches/dada-patches.xml` is a variant of
-`.repo/local_manifests/dada.xml` where upstream projects are returned to
-their owners and pinned to the commits the patches were generated against:
+`.repo/local_manifests/dada.xml` that does not fork the framework projects at
+all: `frameworks/av`, `frameworks/native`, the CAF display projects
+(`hardware/qcom-caf/sm8750/display/{core,hal,intf}`),
+`vendor/qcom/opensource/interfaces`, `external/crosvm`,
+`external/rust/rutabaga_gfx` and `packages/modules/Virtualization` come from
+the host manifest — whichever fork it pins (LineageOS, DerpFest,
+Evolution X, ...) — and the changes are applied on top as patches.
+`apply-patches.sh` uses the host's `refs/remotes/m/*` revision as the base.
+When a host tree has drifted from the base a patch was generated against,
+the script retries with `-C1` (one line of context).
 
-| Project | Owner | Patch base |
+The table lists the revisions the patches were generated and verified
+against (LineageOS 24, AOSP and AOSPA calcite, state of 2026-12-15). They are
+not pinned by the manifest any more:
+
+| Project | Owner | Verified base |
 |---|---|---|
 | `frameworks/av` | LineageOS | `a4cbc7eac8` |
 | `frameworks/native` | LineageOS | `2366c0f2` |
@@ -129,7 +142,19 @@ The display projects keep the parent manifest layout
 out at the `display` root; that layout breaks the
 `hardware/qcom-caf/sm8750` Soong namespace and the build fails with
 `display/media/mmm_color_fmt.h: file not found`. The patch directories follow
-the new paths (`..._display_hal`, `..._display_core`, `..._display_intf`).
+that layout (`..._display_hal`, `..._display_core`, `..._display_intf`).
+
+The manifest still lists the projects the host usually does not provide or
+that have to be a specific tree:
+
+- `hardware/xiaomi` — upstream LineageOS (`b520cc28`), plus the 10 patches;
+- `vendor/qcom/opensource/crosvm-gunyah` — Qualcomm's qcrosvm launcher from
+  `xiaomi-dada`, no local changes (not in the host manifest);
+- `hardware/dolby` — an `ilertnost` fork because it carries HyperOS blobs;
+- `packages/modules/Bluetooth` — AOSPA `calcite` instead of the host's AOSP
+  stack, plus the 9 patches;
+- `packages/services/AxQuickLook` — dropped from the Evolution X manifest
+  but linked by SystemUI.
 
 Switching (after the patches have been verified):
 
