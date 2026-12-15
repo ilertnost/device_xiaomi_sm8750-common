@@ -29,7 +29,6 @@
   <remote name="ilertnost" fetch="https://github.com/ilertnost" />
   <remote name="xiaomi-dada" fetch="https://github.com/xiaomi-dada" revision="lineage-24.0" />
   <remote name="lineage" fetch="https://github.com/LineageOS" />
-  <remote name="aospa" fetch="https://github.com/AOSPA" />
   <remote name="evolution" fetch="https://github.com/Evolution-X" />
 
   <!-- Device tree, common tree and proprietary blobs (device-specific) -->
@@ -53,9 +52,6 @@
 
   <!--
       Dolby Atmos: stays a fork because it carries HyperOS blobs.
-      Its patches are kept under
-      device/xiaomi/sm8750-common/patches/_forked-blob-repos/hardware/dolby/
-      as a backup and are not applied by apply-patches.sh.
   -->
   <project path="hardware/dolby"
            name="android_hardware_dolby"
@@ -63,14 +59,14 @@
            revision="lineage-24.0" />
 
   <!--
-      Bluetooth: AOSPA's CLO stack (calcite branch) instead of the host's
-      AOSP one, plus the 9 build patches from patches/packages_modules_Bluetooth.
+      Bluetooth: AOSPA's CLO stack (calcite) with the 9 build fixes. It stays
+      a fork: the host's AOSP Bluetooth module has no CLO stack.
   -->
   <remove-project name="packages_modules_Bluetooth" path="packages/modules/Bluetooth" />
   <project path="packages/modules/Bluetooth"
            name="android_packages_modules_Bluetooth"
-           remote="aospa"
-           revision="9c594d1eb40657ca6d1bc392d085b88807fed29d"
+           remote="ilertnost"
+           revision="lineage-24.0"
            groups="pdk" />
 
   <!--
