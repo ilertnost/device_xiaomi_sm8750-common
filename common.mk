@@ -237,6 +237,7 @@ PRODUCT_PACKAGES += \
     FrameworkResOverlayCommon \
     LineageSDKOverlayCommon \
     MiuiCameraOverlay \
+    MiuiScannerOverlay \
     NfcOverlayCommon \
     SecureElementOverlayCommon \
     SettingsOverlayCommon \
