@@ -1,0 +1,284 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Fri, 18 Dec 2026 20:50:25 +0300
+Subject: [PATCH] keymaster: Drop ST KeyMint and Weaver modules duplicated by
+ Xiaomi ODM prebuilts
+
+Change-Id: Ic2846d505efe8f6bd9e97e5564d5247936b6e6dd
+---
+ keymint/4.0/hal/Android.bp      | 137 --------------------------------
+ weaver/Android.bp               |  38 ---------
+ weaver/libese_weaver/Android.bp |  75 -----------------
+ 3 files changed, 250 deletions(-)
+ delete mode 100644 keymint/4.0/hal/Android.bp
+ delete mode 100644 weaver/Android.bp
+ delete mode 100644 weaver/libese_weaver/Android.bp
+
+diff --git a/keymint/4.0/hal/Android.bp b/keymint/4.0/hal/Android.bp
+deleted file mode 100644
+index 79a828f..0000000
+--- a/keymint/4.0/hal/Android.bp
++++ /dev/null
+@@ -1,137 +0,0 @@
+-// Copyright (C) 2020 The Android Open Source Project
+-//
+-// Licensed under the Apache License, Version 2.0 (the "License");
+-// you may not use this file except in compliance with the License.
+-// You may obtain a copy of the License at
+-//
+-//      http://www.apache.org/licenses/LICENSE-2.0
+-//
+-// Unless required by applicable law or agreed to in writing, software
+-// distributed under the License is distributed on an "AS IS" BASIS,
+-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-// See the License for the specific language governing permissions and
+-// limitations under the License.
+-//
+-
+-cc_library {
+-    name: "libjc_keymint-thales",
+-    defaults: [
+-    	"keymaster_defaults",
+-    ],
+-    srcs: [
+-        "CborConverter.cpp",
+-        "JavacardKeyMintDevice.cpp",
+-        "JavacardKeyMintOperation.cpp",
+-        "JavacardRemotelyProvisionedComponentDevice.cpp",
+-        "JavacardSecureElement.cpp",
+-        "JavacardSharedSecret.cpp",
+-        "keymint_utils.cpp",
+-    ],
+-    cflags: ["-O0"],
+-    shared_libs: [
+-        "android.hardware.security.rkp-V3-ndk",
+-        "android.hardware.security.secureclock-V1-ndk",
+-        "android.hardware.security.sharedsecret-V1-ndk",
+-        "lib_android_keymaster_keymint_utils",
+-        "libbase",
+-        "libcppbor_external",
+-        "libkeymaster_portable",
+-        "libkeymaster_messages",
+-        "libsoft_attestation_cert",
+-        "liblog",
+-        "libcrypto",
+-        "libcutils",
+-        "libjc_keymint_transport-thales",
+-        "libbinder_ndk",
+-        "android.hardware.security.keymint-V4-ndk",
+-    ],
+-    export_include_dirs: [
+-        ".",
+-    ],
+-    vendor_available: true,
+-}
+-
+-cc_library {
+-    name: "libjc_keymint_transport-thales",
+-    vendor_available: true,
+-    srcs: [
+-        "SocketTransport.cpp",
+-       "SeTransport.cpp"
+-    ],
+-    export_include_dirs: [
+-        "."
+-    ],
+-
+-    cflags: [
+-        "-Wno-unused-parameter",
+-        "-Wno-unused-private-field",
+-    ],
+-
+-
+-    shared_libs: [
+-        "libbinder",
+-        "libbase",
+-        "liblog",
+-        "libbinder_ndk",
+-        "android.se.omapi-V1-ndk",
+-        "libhardware",
+-        "libcutils",
+-        "android.hardware.secure_element-V1-ndk",
+-    ],
+-}
+-
+-
+-cc_binary {
+-    name: "android.hardware.security.keymint-service.strongbox-thales",
+-    relative_install_path: "hw",
+-    init_rc: ["android.hardware.security.keymint-service.strongbox-thales.rc"],
+-    vendor: true,
+-    cflags: [
+-        "-Wall",
+-        "-Wextra",
+-    ],
+-    shared_libs: [
+-        "android.hardware.security.rkp-V3-ndk",
+-        "android.hardware.security.sharedsecret-V1-ndk",
+-        "lib_android_keymaster_keymint_utils",
+-        "libbase",
+-        "libbinder_ndk",
+-        "libcppbor_external",
+-        "libcrypto",
+-        "libkeymaster_portable",
+-        "libjc_keymint-thales",
+-        "libjc_keymint_transport-thales",
+-        "liblog",
+-        "libutils",
+-        "android.se.omapi-V1-ndk",
+-        "android.hardware.secure_element-V1-ndk",
+-        "android.hardware.security.keymint-V4-ndk",
+-    ],
+-    srcs: [
+-        "service.cpp",
+-    ],
+-    required: [
+-        "android.hardware.strongbox_keystore-thales.xml",
+-    ],
+-}
+-
+-prebuilt_etc {
+-    name: "android.hardware.strongbox_keystore-thales.xml",
+-    sub_dir: "permissions",
+-    vendor: true,
+-    src: "android.hardware.strongbox_keystore-thales.xml",
+-}
+-
+-prebuilt_etc {
+-    name: "android.hardware.security.keymint-service.strongbox-thales.xml",
+-    src: "android.hardware.security.keymint-service.strongbox-thales.xml",
+-    relative_install_path: "vintf/manifest",
+-    vendor: true,
+-}
+-
+-prebuilt_etc {
+-    name: "android.hardware.security.sharedsecret-service.strongbox-thales.xml",
+-    src: "android.hardware.security.sharedsecret-service.strongbox-thales.xml",
+-    relative_install_path: "vintf/manifest",
+-    vendor: true,
+-}
+diff --git a/weaver/Android.bp b/weaver/Android.bp
+deleted file mode 100644
+index 4a6b0ba..0000000
+--- a/weaver/Android.bp
++++ /dev/null
+@@ -1,38 +0,0 @@
+-
+-cc_binary {
+-    relative_install_path: "hw",
+-    name: "android.hardware.weaver-service.thales",
+-    init_rc: ["1.0/android.hardware.weaver-service.thales.rc"],
+-    proprietary: true,
+-    srcs: [
+-        "1.0/WeaverService.cpp",
+-        "1.0/Weaver.cpp",
+-    ],
+-
+-    shared_libs: [
+-        "android.hardware.weaver-V2-ndk",
+-        "ese_weaver_thales",
+-        "libbase",
+-        "liblog",
+-        "libbinder_ndk",
+-    ],
+-
+-    local_include_dirs: [
+-        "libese_weaver/inc/"
+-    ],
+-
+-    include_dirs: [
+-    ],
+-    cflags: [
+-        "-Wall",
+-        "-fexceptions",
+-    ],
+-
+-}
+-
+-prebuilt_etc {
+-    name: "android.hardware.weaver-service.thales.xml",
+-    src: "1.0/android.hardware.weaver-service.thales.xml",
+-    relative_install_path: "vintf/manifest",
+-    vendor: true,
+-}
+diff --git a/weaver/libese_weaver/Android.bp b/weaver/libese_weaver/Android.bp
+deleted file mode 100644
+index f4a667b..0000000
+--- a/weaver/libese_weaver/Android.bp
++++ /dev/null
+@@ -1,75 +0,0 @@
+-cc_library_shared {
+-
+-    name: "ese_weaver_thales",
+-    defaults: ["hidl_defaults"],
+-    proprietary: true,
+-
+-    srcs: [
+-        "src/weaver-impl.cpp",
+-        "src/weaver-transport-impl.cpp",
+-        "src/weaver-parser-impl.cpp",
+-    ],
+-
+-    local_include_dirs: [
+-        "inc",
+-    ],
+-
+-    cflags: [
+-        "-Wall",
+-        "-Werror",
+-        "-DOMAPI_TRANSPORT",
+-    ],
+-
+-    shared_libs: [
+-        "android.se.omapi-V1-ndk",
+-        "libcutils",
+-        "libjc_weaver_transport",
+-        "libhardware",
+-        "libhidlbase",
+-        "libutils",
+-        "liblog",
+-        "libbinder_ndk",
+-    ],
+-
+-    product_variables: {
+-        debuggable: {
+-            cflags: [
+-                "-DDCHECK_ALWAYS_ON"
+-            ],
+-        },
+-    },
+-}
+-
+-cc_library {
+-    name: "libjc_weaver_transport",
+-    vendor_available: true,
+-    srcs: [
+-        "transport/*.cpp",
+-    ],
+-    cflags: [
+-        "-DOMAPI_TRANSPORT",
+-        "-DINTERVAL_TIMER",
+-    ],
+-    export_include_dirs: [
+-        "transport/include"
+-    ],
+-    export_shared_lib_headers: [
+-        "android.hardware.secure_element@1.0",
+-        "android.hardware.secure_element@1.1",
+-        "android.hardware.secure_element@1.2",
+-    ],
+-    shared_libs: [
+-        "android.hardware.secure_element@1.0",
+-        "android.hardware.secure_element@1.1",
+-        "android.hardware.secure_element@1.2",
+-        "android.se.omapi-V1-ndk",
+-        "libbase",
+-        "liblog",
+-        "libcutils",
+-        "libutils",
+-        "libhardware",
+-        "libhidlbase",
+-        "libbinder_ndk",
+-    ],
+-}
+-

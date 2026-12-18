@@ -38,8 +38,9 @@ patches/
 | `frameworks/base` | 1 | aptX Adaptive mapped to the offload codec list |
 | `platform_testing` | 1 | drop `BluetoothInstrumentationTests` from continuous tests |
 | `vendor/qcom/opensource/interfaces` | 1 | btconfigstore HIDL visible to `com.android.bt` |
+| `vendor/st/opensource/keymaster` | 1 | drop ST KeyMint/Weaver modules duplicated by Xiaomi ODM prebuilts |
 
-27 patches in total.
+28 patches in total.
 
 ## Applying the patches
 
