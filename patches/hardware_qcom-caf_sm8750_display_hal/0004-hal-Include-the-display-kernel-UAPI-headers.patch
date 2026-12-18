@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Sat, 19 Dec 2026 02:54:03 +0300
+Subject: [PATCH] hal: Include the display kernel UAPI headers
+
+Change-Id: Ie5bcc3e8b2534140834069c1276c6b22af846a56
+---
+ Android.bp              | 3 +++
+ gralloc/Android.bp      | 3 +++
+ libhistogram/Android.bp | 9 +++++++++
+ qmaa/Android.bp         | 3 +++
+ 4 files changed, 18 insertions(+)
+
+diff --git a/Android.bp b/Android.bp
+index e43ed89501..9144104de0 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -106,6 +106,9 @@ qtidisplay_cc_defaults {
+ 
+ qtidisplay_cc_defaults {
+     name: "qtidisplay_common_defaults",
++    include_dirs: [
++        "kernel/xiaomi/sm8750-modules/qcom/opensource/display-drivers/include/uapi",
++    ],
+     cflags: [
+         "-Wno-missing-field-initializers",
+         "-Wall",
+diff --git a/gralloc/Android.bp b/gralloc/Android.bp
+index c68a7caec5..59d323e21e 100644
+--- a/gralloc/Android.bp
++++ b/gralloc/Android.bp
+@@ -150,6 +150,9 @@ cc_library_shared {
+ cc_library_shared {
+     name: "libgralloc.qti",
+     vendor: true,
++    include_dirs: [
++        "kernel/xiaomi/sm8750-modules/qcom/opensource/display-drivers/include/uapi",
++    ],
+     cflags: [
+         "-Wno-sign-conversion",
+         "-DLOG_TAG=\"qtigralloc\"",
+diff --git a/libhistogram/Android.bp b/libhistogram/Android.bp
+index ac9b50565c..77035e21ec 100644
+--- a/libhistogram/Android.bp
++++ b/libhistogram/Android.bp
+@@ -16,6 +16,9 @@ cc_library_shared {
+ 
+     name: "libhistogram",
+     vendor: true,
++    include_dirs: [
++        "kernel/xiaomi/sm8750-modules/qcom/opensource/display-drivers/include/uapi",
++    ],
+ 
+     shared_libs: [
+         "libdrm",
+@@ -48,6 +51,9 @@ cc_library_shared {
+ 
+ cc_binary {
+     name: "color_sampling_tool",
++    include_dirs: [
++        "kernel/xiaomi/sm8750-modules/qcom/opensource/display-drivers/include/uapi",
++    ],
+ 
+     srcs: ["color_sampling_tool.cpp"],
+     shared_libs: [
+@@ -80,6 +86,9 @@ cc_binary {
+ 
+ cc_binary {
+     name: "color_sampling_test",
++    include_dirs: [
++        "kernel/xiaomi/sm8750-modules/qcom/opensource/display-drivers/include/uapi",
++    ],
+ 
+     srcs: ["ringbuffer_test.cpp"],
+     static_libs: [
+diff --git a/qmaa/Android.bp b/qmaa/Android.bp
+index d01ced2267..f9fcd360af 100644
+--- a/qmaa/Android.bp
++++ b/qmaa/Android.bp
+@@ -51,6 +51,9 @@ qticomposer3_cc_defaults {
+ cc_binary {
+ 
+     name: "vendor.qti.hardware.display.composer-service",
++    include_dirs: [
++        "kernel/xiaomi/sm8750-modules/qcom/opensource/display-drivers/include/uapi",
++    ],
+     defaults: [
+         "qti_qmaa_display_defaults",
+         "composer3_defaults",

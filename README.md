@@ -42,7 +42,7 @@ patches/
 | `external/rust/rutabaga_gfx` | 1 | Android.bp visibility |
 | `packages/modules/Virtualization` | 1 | display client AIDL for the platform |
 | `hardware/xiaomi` | 10 | fingerprint, MiSys, IR, powershare, sensors, touchfeature, Euicc |
-| `hardware/qcom-caf/sm8750/display/hal` | 3 | getDisplayAttributes, xiaomi_rgb_notifier, panel size |
+| `hardware/qcom-caf/sm8750/display/hal` | 4 | getDisplayAttributes, xiaomi_rgb_notifier, panel size, display UAPI headers |
 | `hardware/qcom-caf/sm8750/display/core` | 3 | getDisplayAttributes, light sensor, panel size |
 | `hardware/qcom-caf/sm8750/display/intf` | 1 | display attributes by hardware composer |
 | `frameworks/base` | 1 | aptX Adaptive mapped to the offload codec list |
@@ -50,7 +50,7 @@ patches/
 | `vendor/qcom/opensource/interfaces` | 1 | btconfigstore HIDL visible to `com.android.bt` |
 | `vendor/st/opensource/keymaster` | 1 | drop ST KeyMint/Weaver modules duplicated by Xiaomi ODM prebuilts |
 
-28 patches in total.
+29 patches in total.
 
 ### Applying the patches
 
