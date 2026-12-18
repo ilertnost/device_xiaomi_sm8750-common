@@ -1,4 +1,14 @@
-# Patches for the Xiaomi 15 (dada)
+# Xiaomi 15 (dada) common device tree
+
+Common device tree, source patches and local manifests for the Xiaomi 15
+(dada, SM8750). The patch set is shared by both branches:
+
+- `lineage-24.0` — vanilla LineageOS 24;
+- `evox-cnb` — Evolution X CinnamonBun.
+
+Use `patches/dada-patches.xml` from the branch you are building.
+
+## Patches
 
 Changes to other projects are carried as `git format-patch` files under
 `patches/<project>/`, where `<project>` is the project path with `/` replaced
@@ -15,7 +25,7 @@ commits; the next `source build/envsetup.sh` applies them again.
 `source build/envsetup.sh` when `.repo/local_manifests/dada.xml` is the
 patch-based `dada-patches.xml`.
 
-## Layout
+### Layout
 
 ```
 patches/
@@ -42,19 +52,19 @@ patches/
 
 28 patches in total.
 
-## Applying the patches
+### Applying the patches
+
+Run these commands from the root of your Android source tree.
 
 Automatically:
 
 ```bash
-cd /data/AOSP/evo
 source build/envsetup.sh
 ```
 
 Manually:
 
 ```bash
-cd /data/AOSP/evo
 bash device/xiaomi/sm8750-common/patches/apply-patches.sh \
     device/xiaomi/sm8750-common/patches
 ```
@@ -71,14 +81,14 @@ The script:
 - reports and leaves untouched anything else (local changes, unfinished
   am/rebase/merge/cherry-pick).
 
-## Manifest
+### Manifest
 
 `dada-patches.xml` does not fork the framework projects: `frameworks/av`,
 `frameworks/native`, the CAF display projects, `vendor/qcom/opensource/interfaces`,
 `external/crosvm`, `external/rust/rutabaga_gfx` and
 `packages/modules/Virtualization` come from the host manifest (LineageOS,
-DerpFest, Evolution X, ...) and get our patches on top. The patches are
-generated against LineageOS 24 / AOSP (state of 2026-12-15).
+DerpFest, ...) and get the patches on top. The patches are generated against
+LineageOS 24 / AOSP (state of 2026-12-15).
 
 The manifest still lists the projects the host does not provide or that have
 to be a specific tree:
@@ -89,9 +99,7 @@ to be a specific tree:
 - `hardware/dolby` — `ilertnost` fork with HyperOS blobs;
 - `packages/modules/Bluetooth` — `ilertnost` fork on top of AOSPA `calcite`
   with the 9 build fixes (`ilertnost/android_packages_modules_Bluetooth`,
-  branch `lineage-24.0`);
-- `packages/services/AxQuickLook` — Evolution-X repository dropped from the
-  host manifest, linked by SystemUI.
+  branch `lineage-24.0`).
 
 Device/vendor changes are committed in their own trees (`device/xiaomi/dada`,
 `device/xiaomi/sm8750-common`, `vendor/xiaomi/dada`, `vendor/xiaomi/sm8750-common`).
@@ -99,7 +107,6 @@ Device/vendor changes are committed in their own trees (`device/xiaomi/dada`,
 Switching to the patch-based manifest:
 
 ```bash
-cd /data/AOSP/evo
 mv .repo/local_manifests/dada.xml .repo/local_manifests/dada.xml.bak
 cp device/xiaomi/sm8750-common/patches/dada-patches.xml \
    .repo/local_manifests/dada.xml
@@ -107,12 +114,12 @@ repo sync -j4
 source build/envsetup.sh
 ```
 
-## Adding a patch
+### Adding a patch
+
+From the root of your Android source tree, commit the change locally, then
+export it:
 
 ```bash
-cd /data/AOSP/evo
-
-# commit the change locally, then export it:
 git -C frameworks/av format-patch -1 --no-signature --zero-commit \
     --output-directory device/xiaomi/sm8750-common/patches/frameworks_av
 ```

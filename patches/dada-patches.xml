@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Local manifest for the Xiaomi 15 (dada, SM8750) Evolution X 17 build.
+  Local manifest for the Xiaomi 15 (dada, SM8750).
 
   This is the patch-based variant of dada.xml.  It does not fork the
   framework projects: frameworks/av, frameworks/native, the CAF display
@@ -8,8 +8,8 @@
   external/rust/rutabaga_gfx and packages/modules/Virtualization stay the
   ones the host manifest pins, and all of our and iscle's changes are
   applied on top of them as patches from device/xiaomi/sm8750-common/patches.
-  That makes the tree buildable on top of any host ROM (LineageOS, DerpFest,
-  Evolution X, ...) without pulling our or xiaomi-dada's framework forks.
+  That makes the tree buildable on top of any host ROM without pulling our
+  or xiaomi-dada's framework forks.
 
   After repo sync run:
 
@@ -29,7 +29,6 @@
   <remote name="ilertnost" fetch="https://github.com/ilertnost" />
   <remote name="xiaomi-dada" fetch="https://github.com/xiaomi-dada" revision="lineage-24.0" />
   <remote name="lineage" fetch="https://github.com/LineageOS" />
-  <remote name="evolution" fetch="https://github.com/Evolution-X" />
 
   <!-- Device tree, common tree and proprietary blobs (device-specific) -->
   <project path="device/xiaomi/dada" name="device_xiaomi_dada" remote="ilertnost" revision="lineage-24.0" />
@@ -68,10 +67,4 @@
            remote="ilertnost"
            revision="lineage-24.0"
            groups="pdk" />
-
-  <!--
-      frameworks/base SystemUI links axquicklook-client.  Upstream removed the
-      AxQuickLook project from its manifest, so keep it here as well.
-  -->
-  <project path="packages/services/AxQuickLook" name="packages_services_AxQuickLook" remote="evolution" />
 </manifest>
