@@ -38,9 +38,8 @@ patches/
 | `frameworks/base` | 1 | aptX Adaptive mapped to the offload codec list |
 | `platform_testing` | 1 | drop `BluetoothInstrumentationTests` from continuous tests |
 | `vendor/qcom/opensource/interfaces` | 1 | btconfigstore HIDL visible to `com.android.bt` |
-| `vendor/lineage` | 1 | Google Discover page off by default |
 
-28 patches in total.
+27 patches in total.
 
 ## Applying the patches
 
