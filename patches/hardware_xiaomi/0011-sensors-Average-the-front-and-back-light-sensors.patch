@@ -1,0 +1,36 @@
+diff --git a/aidl/sensors/FusedLightSensor.cpp b/aidl/sensors/FusedLightSensor.cpp
+index 4dc7be2..8026d6d 100644
+--- a/aidl/sensors/FusedLightSensor.cpp
++++ b/aidl/sensors/FusedLightSensor.cpp
+@@ -33,6 +33,8 @@ namespace {
+ 
+ constexpr const char* kBackLightType = "xiaomi.sensor.back_lux";
+ constexpr const char* kLedsDir = "/sys/class/leds";
++constexpr float kOccludedLux = 0.1f;
++constexpr float kMaxSensorRatio = 2.0f;
+ 
+ bool isWakeUp(const SensorInfo& sensor) {
+     return sensor.flags & static_cast<uint32_t>(SensorFlagBits::WAKE_UP);
+@@ -165,10 +167,18 @@ std::optional<float> FusedLightSensor::fusedLuxLocked(int64_t now) {
+     if (flashLit()) mFlashLitNs = now;
+     bool useBack = mBack.hasValue && (!mFlashLitNs || now - *mFlashLitNs > kFlashHoldOffNs);
+ 
+-    if (mFront.hasValue && useBack) return std::max(mFront.lux, mBack.lux);
+-    if (mFront.hasValue) return mFront.lux;
+-    if (useBack) return mBack.lux;
+-    return std::nullopt;
++    if (!mFront.hasValue) {
++        if (useBack) return mBack.lux;
++        return std::nullopt;
++    }
++    if (!useBack) return mFront.lux;
++
++    const float front = std::max(0.0f, mFront.lux);
++    const float back = std::max(0.0f, mBack.lux);
++    const float low = std::min(front, back);
++    const float high = std::max(front, back);
++    if (low <= kOccludedLux || high > low * kMaxSensorRatio) return high;
++    return (front + back) / 2.0f;
+ }
+ 
+ std::vector<Event> FusedLightSensor::process(const std::vector<Event>& events) {
