@@ -1,0 +1,36 @@
+From 8e6f34b6babe951b980f77a449828749bcfafd2b Mon Sep 17 00:00:00 2001
+From: unmoved21 <unmoved2121@gmail.com>
+Date: Wed, 14 Oct 2026 17:40:49 +0000
+Subject: [PATCH] Effects: Do not allow DAP_OFFLOAD effect to be suspended
+
+Change-Id: I451f39686e7a505c8040e1ca04bc874d550881ec
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ services/audioflinger/Effects.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+--- a/services/audioflinger/Effects.cpp
++++ b/services/audioflinger/Effects.cpp
+@@ -2976,6 +2976,11 @@ static const effect_uuid_t SL_IID_DAP_ = { 0x46d279d9, 0x9be7, 0x453d, 0x9d7c,
+                                          { 0xef, 0x93, 0x7f, 0x67, 0x55, 0x87 } };
+ const effect_uuid_t * const SL_IID_DAP = &SL_IID_DAP_;
+ 
++// Dolby Atmos offload (type fa81dbde-588b-11ed-9b6a-0242ac120002)
++static const effect_uuid_t SL_IID_DAP_OFFLOAD_ =
++{ 0xfa81dbde, 0x588b, 0x11ed, 0x9b6a, {0x02, 0x42, 0xac, 0x12, 0x00, 0x02} };
++const effect_uuid_t * const SL_IID_DAP_OFFLOAD = &SL_IID_DAP_OFFLOAD_;
++
+ /* static */
+ bool EffectChain::isEffectEligibleForBtNrecSuspend_l(const effect_uuid_t* type) {
+     // Only NS and AEC are suspended when BtNRec is off
+@@ -2996,6 +3001,7 @@ bool EffectChain::isEffectEligibleForSuspend(const effect_descriptor_t& desc)
+           (memcmp(&desc.type, SL_IID_VISUALIZATION, sizeof(effect_uuid_t)) == 0) ||
+           (memcmp(&desc.type, SL_IID_VOLUME, sizeof(effect_uuid_t)) == 0) ||
+           (memcmp(&desc.type, SL_IID_DAP, sizeof(effect_uuid_t)) == 0) ||
++          (memcmp(&desc.type, SL_IID_DAP_OFFLOAD, sizeof(effect_uuid_t)) == 0) ||
+           (memcmp(&desc.type, SL_IID_DYNAMICSPROCESSING, sizeof(effect_uuid_t)) == 0)))) {
+         return false;
+     }
+-- 
+2.43.0
