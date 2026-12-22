@@ -1,3 +1,9 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ilertnost <ilamoiseev757@gmail.com>
+Date: Sun, 20 Dec 2026 18:47:49 +0300
+Subject: [PATCH] sensors: Average the front and back light sensors
+
+---
 diff --git a/aidl/sensors/FusedLightSensor.cpp b/aidl/sensors/FusedLightSensor.cpp
 index 4dc7be2..8026d6d 100644
 --- a/aidl/sensors/FusedLightSensor.cpp
